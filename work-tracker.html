@@ -351,6 +351,13 @@ body.is-dragging .kc{cursor:grabbing}
 .bar input[type=text]{min-width:120px!important}
 @media(min-width:761px){.bar{flex-wrap:nowrap}.bar .chips{flex-wrap:nowrap}}
 @media(max-width:1100px) and (min-width:761px){.bar{flex-wrap:wrap}}
+/* toolbar: two tidy rows */
+.bar{flex-wrap:wrap!important;row-gap:10px}
+.bar .btn{white-space:nowrap}
+#addBtn{order:1}#q{order:2;flex:1 1 260px!important}#pdfBtn{order:3}
+.bar .brk{order:4;flex-basis:100%;height:0}
+#flt{order:5}#vsw{order:6;margin-left:auto}#pf{order:7}
+@media(max-width:760px){#vsw{margin-left:0}}
 </style>
 </head>
 <body>
@@ -374,6 +381,7 @@ body.is-dragging .kc{cursor:grabbing}
         <button class="chip" data-f="waiting">Waiting<span class="n" id="nW">0</span></button>
         <button class="chip on" data-f="all">All<span class="n" id="nA">0</span></button>
       </div>
+      <span class="brk"></span>
       <div class="seg vsw" id="vsw" role="group" aria-label="Board view"><button data-view="status">By status</button><button data-view="priority">By priority</button></div>
       <select id="pf" aria-label="Filter by priority" style="width:auto"><option value="">All priorities</option><option value="high">High only</option><option value="medium">Medium only</option><option value="low">Low only</option></select>
       <button class="btn ghost" id="pdfBtn" title="Download a PDF report">⤓ PDF</button>
@@ -416,6 +424,11 @@ body.is-dragging .kc{cursor:grabbing}
       <p style="margin:0 0 12px;color:var(--muted);font-size:14px">These are added to every new task. You can still untick any of them when you create a task.</p>
       <div class="set" id="types"></div>
       <div class="row"><input type="text" id="newType" placeholder="e.g. Client demo" style="max-width:260px"><button class="btn" id="addType">Add item</button></div>
+    </div>
+    <div class="panel">
+      <h3>Sample data</h3>
+      <p style="margin:0 0 12px;color:var(--muted);font-size:14px">Add a few example tasks to see how everything works. Removing them never touches your own tasks.</p>
+      <div class="row"><button class="btn" id="demoAdd">Add sample tasks</button><button class="btn del" id="demoDel">Remove sample tasks</button></div>
     </div>
     <div class="panel">
       <h3>Backup</h3>
@@ -543,7 +556,7 @@ function renderList(){
   if(XF&&XF.kind==='id')items=S.tasks.filter(t=>t.id===XF.v);
   if(q)items=items.filter(t=>[t.title,t.ticket,t.project,t.notes,t.waitOn,prodOf(t)?.name,...(t.comments||[]).map(c=>c.text)].join(' ').toLowerCase().includes(q));
   items.sort((a,b)=>(isDone(a)-isDone(b))||((PR[a.priority]??1)-(PR[b.priority]??1))||((a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:0)||(b.created-a.created));
-  if(!items.length){$('list').innerHTML=`<div class="empty"><div class="ill">${S.tasks.length&&F==='pending'?'✓':'＋'}</div><h4>${S.tasks.length&&F==='pending'?'All caught up':S.tasks.length?'Nothing here':'No tasks yet'}</h4>${S.tasks.length&&F==='pending'?'Every task is completed. Great work.':'Click <b>+ New task</b> to add one.'}</div>`;return;}
+  if(!items.length){$('list').innerHTML=`<div class="empty"><div class="ill">${S.tasks.length&&F==='pending'?'✓':'＋'}</div><h4>${S.tasks.length&&F==='pending'?'All caught up':S.tasks.length?'Nothing here':'No tasks yet'}</h4>${S.tasks.length&&F==='pending'?'Every task is completed. Great work.':'Click <b>+ New task</b> to add one.'}${S.tasks.length?'':'<div style="margin-top:14px"><button class="btn" id="demoGo">Try it with sample data</button></div>'}</div>`;if($('demoGo'))$('demoGo').onclick=loadDemo;return;}
   const col=VIEW==='priority'?(t=>t.priority||'medium'):(t=>isDone(t)?'done':(t.checks.length&&t.checks.some(c=>c.s!=='pending'))?'prog':'todo');
   const COLS=VIEW==='priority'?[['high','High priority','#D9534A'],['medium','Medium priority','#D69E2E'],['low','Low priority','#5B83C2']]:[['todo','To do','#8A9BA0'],['prog','In progress','#D69E2E'],['done','Done','#2F9E6A']];
   document.querySelectorAll('#vsw button').forEach(b=>b.classList.toggle('on-done',b.dataset.view===VIEW));
@@ -803,6 +816,33 @@ function buildReport(){
   <h2>Completed in the last 7 days (${recent.length})</h2>${recent.length?`<table><tr><th>Task</th><th>Ticket</th><th>Project</th><th>Completed</th></tr>${recent.map(t=>`<tr><td>${esc(t.title)}</td><td>${esc(t.ticket)}</td><td>${esc(t.project)}</td><td>${esc(t.doneAt)}</td></tr>`).join('')}</table>`:'<p>None.</p>'}`;
 }
 function printReport(){buildReport();const old=document.title;document.title='Work-Tracker-'+today();window.print();setTimeout(()=>document.title=old,500);}
+function loadDemo(){
+  if(S.tasks.some(t=>t.demo)){alert('Sample tasks are already added.');return;}
+  const d=n=>{const x=new Date();x.setDate(x.getDate()+n);return ymd(x);},at=n=>{const x=new Date();x.setDate(x.getDate()+n);return x.toISOString();};
+  let pa=S.products.find(p=>p.name==='Mobile App (sample)'),pb=S.products.find(p=>p.name==='Web Portal (sample)');
+  if(!pa){pa={id:uid(),name:'Mobile App (sample)',color:PCOL[S.products.length%PCOL.length],demo:true};S.products.push(pa);}
+  if(!pb){pb={id:uid(),name:'Web Portal (sample)',color:PCOL[S.products.length%PCOL.length],demo:true};S.products.push(pb);}
+  const ck=(names,st)=>names.map((n,i)=>({n,s:st[i]||'pending'}));
+  const mk=(o)=>Object.assign({id:uid(),created:Date.now()-Math.random()*1e6,createdOn:d(-6),doneAt:'',manualDone:false,ticketUrl:'',project:'acme',links:[],notes:'',comments:[],log:[{at:at(-6),text:'Task created'}],waitOn:'',waitSince:'',demo:true},o);
+  S.tasks.push(
+    mk({title:'Login with Google (SSO)',ticket:'APP-142',ticketUrl:'https://acme.atlassian.net/browse/APP-142',product:pa.id,priority:'high',due:d(-2),
+      checks:ck(DEF,['done','done','pending','pending','na','pending']),links:[{n:'Release doc draft',u:'https://drive.google.com/'}],
+      comments:[{id:uid(),at:at(-1),text:'Video recorded and process updated. Document still to write.'}]}),
+    mk({title:'Payment page bug: double charge',ticket:'WEB-88',ticketUrl:'https://acme.atlassian.net/browse/WEB-88',product:pb.id,priority:'high',due:d(1),
+      checks:ck(['Testing','Test cases','Release document'],['done','pending','pending']),waitOn:'QA',waitSince:d(-4),
+      comments:[{id:uid(),at:at(-4),text:'Fix deployed to staging. Waiting for QA to confirm.'}]}),
+    mk({title:'Dark mode for settings screen',ticket:'APP-150',product:pa.id,priority:'medium',due:d(5),checks:ck(DEF,[])}),
+    mk({title:'Update user guide for new reports',product:pb.id,priority:'low',due:d(9),checks:ck(['Process update','Document update'],[])}),
+    mk({title:'Push notifications for orders',ticket:'APP-131',product:pa.id,priority:'medium',due:d(-3),doneAt:d(-1),
+      checks:ck(DEF,['done','done','done','done','done','na']),comments:[{id:uid(),at:at(-1),text:'All done. Release doc shared with the team.'}]})
+  );
+  save();renderList();if(!$('v-settings').classList.contains('hide'))renderProds();alert('5 sample tasks added. Open the Tasks tab to look around.');
+}
+function removeDemo(){const n=S.tasks.filter(t=>t.demo).length;if(!n&&!S.products.some(p=>p.demo)){alert('There are no sample tasks.');return;}
+  if(!confirm('Remove the sample tasks and sample products? Your own tasks stay as they are.'))return;
+  const ids=S.products.filter(p=>p.demo).map(p=>p.id);S.tasks=S.tasks.filter(t=>!t.demo);S.tasks.forEach(t=>{if(ids.includes(t.product))t.product='';});
+  S.products=S.products.filter(p=>!p.demo);if(ids.includes(PROD))PROD='';save();renderList();renderProds();}
+$('demoAdd').onclick=loadDemo;$('demoDel').onclick=removeDemo;
 $('pdfBtn').onclick=printReport;$('pdfBtn2').onclick=printReport;
 function weekText(){
   const T=scoped(),d0=new Date();const dow=(d0.getDay()+6)%7;const mon=new Date(d0);mon.setDate(d0.getDate()-dow);const ms=ymd(mon),nx=new Date(mon);nx.setDate(mon.getDate()+13);const ne=ymd(nx);
