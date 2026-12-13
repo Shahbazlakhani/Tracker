@@ -216,6 +216,8 @@ select{appearance:auto}
 .kc{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-left:4px solid #9AA8AB;border-radius:10px;padding:10px 12px;cursor:pointer;box-shadow:0 1px 1px rgba(8,50,58,.06);transition:transform .12s,box-shadow .12s,border-color .12s;color:var(--ink)}
 .kc:hover{transform:translateY(-1px);box-shadow:0 8px 18px -10px rgba(8,50,58,.35)}
 .kc:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.bcol .kc.isdone{opacity:.6}
+.vsw button{padding:7px 12px;font-size:13px}
 .pri-b-high{border-left-color:#D9534A}.pri-b-medium{border-left-color:#D69E2E}.pri-b-low{border-left-color:#5B83C2}.pri-b-done{border-left-color:#2F9E6A}
 .kt{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px}
 .key{font-size:11px;font-weight:800;color:var(--teal);letter-spacing:.02em}
@@ -279,7 +281,7 @@ select{appearance:auto}
 /* drag */
 .kc{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .kc.dragging{opacity:.35}
-.ghost{position:fixed;z-index:1000;pointer-events:none;transform:rotate(2deg) scale(1.03);box-shadow:0 20px 40px -12px rgba(0,0,0,.45)!important;margin:0}
+.dragghost{position:fixed;z-index:1000;pointer-events:none;transform:rotate(2deg) scale(1.03);box-shadow:0 20px 40px -12px rgba(0,0,0,.45)!important;margin:0}
 body.is-dragging{cursor:grabbing;-webkit-user-select:none;user-select:none}
 body.is-dragging .kc{cursor:grabbing}
 .bcol{transition:background .15s,box-shadow .15s}
@@ -287,6 +289,52 @@ body.is-dragging .kc{cursor:grabbing}
 .dhint{background:var(--ambersoft);color:var(--amber);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:12px}
 #mv{width:min(480px,92vw)}
 .bhead::after{content:"";}
+.cmts{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.ch h4{margin:0;font-size:15px}
+.cbox{background:var(--chk);border:1px solid var(--chkb);border-radius:14px;padding:10px;display:grid;gap:8px;margin-bottom:14px}
+.cbox textarea{min-height:64px;background:var(--card)}
+.quick{display:flex;flex-wrap:wrap;gap:6px}
+.quick .chip{font-size:12px;padding:4px 10px}
+.tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--line);display:grid;gap:10px}
+.tl li{position:relative}
+.tl li::before{content:"";position:absolute;left:-20px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--line)}
+.tl li.c::before{background:var(--teal)}
+.tl li.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tlh{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted)}
+.tlh b{color:var(--teal);font-size:12px}
+.tlh .lnk{margin-left:auto;border:0;background:none;color:var(--red);font-size:12px;cursor:pointer}
+.tlb{margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.tl li.l{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:10px}
+.tl li.l .t{font-size:11px;white-space:nowrap}
+.tl li.none{color:var(--muted);font-size:14px}
+.tl li.none::before{display:none}
+.klast{margin-top:6px;font-size:12px;color:var(--muted);font-style:italic;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.prodbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:14px}
+.plabel{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.pchip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 12px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap;transition:.15s}
+.pchip i{width:9px;height:9px;border-radius:3px;background:var(--pc,#9AA8AB)}
+.pchip .n{font-size:11px;background:var(--chk);border-radius:999px;padding:0 7px;color:var(--muted)}
+.pchip.on{border-color:var(--pc,var(--deep));box-shadow:inset 0 0 0 1px var(--pc,var(--deep));background:var(--soft)}
+.pchip.add{color:var(--muted);border-style:dashed;font-weight:600}
+.ptag{display:inline-flex;align-items:center;gap:5px;font-weight:700}
+.ptag i{width:8px;height:8px;border-radius:3px;background:var(--pc)}
+.kwait{margin-top:6px;font-size:12px;font-weight:700;color:var(--amber);background:var(--ambersoft);border-radius:6px;padding:2px 8px;display:inline-block}
+.kwait.long{color:var(--red);background:var(--redsoft)}
+.meta .kwait{margin-top:0}
+.lnk{border:0;background:none;color:var(--teal);font-weight:700;cursor:pointer;font-size:12px;padding:0 0 0 4px;text-decoration:underline}
+.wrow{grid-template-columns:1fr 90px 70px}
+.muted{color:var(--muted)}
+.hb .od{color:var(--red)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px}
+.tpls{display:grid;gap:8px;margin-bottom:12px}
+.tpl{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--chk);border:1px solid var(--chkb);border-radius:12px;padding:10px 12px}
+.tpl b{display:block;font-size:14px}.tpl span{font-size:13px;color:var(--muted)}
+.tplnew{display:grid;grid-template-columns:1fr 1.4fr auto;gap:8px;align-items:start}
+.tplnew textarea{min-height:40px}
+#wk{width:min(680px,94vw)}
+.wktxt{white-space:pre-wrap;font:14px/1.6 inherit;font-family:inherit;margin:0;background:var(--chk);border:1px solid var(--chkb);border-radius:12px;padding:14px;max-height:56vh;overflow:auto}
+@media(max-width:760px){.tplnew{grid-template-columns:1fr}.wrow{grid-template-columns:1fr 70px 60px}}
 /* daily backup */
 #bk{width:min(460px,92vw)}
 #bk .db{text-align:center;padding:26px 26px 10px}
@@ -299,6 +347,10 @@ body.is-dragging .kc{cursor:grabbing}
 .okline{font-size:14px;margin:0 0 12px}
 .okline b{color:var(--green)}
 .okline b.warn{color:var(--red)}
+#pf{width:auto;padding:8px 8px;font-size:13px;font-weight:600}
+.bar input[type=text]{min-width:120px!important}
+@media(min-width:761px){.bar{flex-wrap:nowrap}.bar .chips{flex-wrap:nowrap}}
+@media(max-width:1100px) and (min-width:761px){.bar{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -310,6 +362,7 @@ body.is-dragging .kc{cursor:grabbing}
 <main class="wrap">
   <!-- TASKS -->
   <section id="v-tasks">
+    <div class="prodbar" id="prodbar"></div>
     <div id="alert"></div>
     <div class="bar">
       <button class="btn p" id="addBtn">+ New task</button>
@@ -318,21 +371,27 @@ body.is-dragging .kc{cursor:grabbing}
         <button class="chip" data-f="pending">Pending<span class="n" id="nP">0</span></button>
         <button class="chip" data-f="done">Completed<span class="n" id="nD">0</span></button>
         <button class="chip" data-f="today">Today<span class="n" id="nT">0</span></button>
+        <button class="chip" data-f="waiting">Waiting<span class="n" id="nW">0</span></button>
         <button class="chip on" data-f="all">All<span class="n" id="nA">0</span></button>
       </div>
+      <div class="seg vsw" id="vsw" role="group" aria-label="Board view"><button data-view="status">By status</button><button data-view="priority">By priority</button></div>
+      <select id="pf" aria-label="Filter by priority" style="width:auto"><option value="">All priorities</option><option value="high">High only</option><option value="medium">Medium only</option><option value="low">Low only</option></select>
       <button class="btn ghost" id="pdfBtn" title="Download a PDF report">⤓ PDF</button>
     </div>
     <div class="active" id="active"></div>
-    <p class="hint" style="margin:-6px 0 12px">Drag a card to another column. On a phone, press and hold a card, then drag.</p>
+    <p class="hint" style="margin:-6px 0 12px">Drag a card to another column to change its status, or in “By priority” view, its priority. On a phone, press and hold a card, then drag.</p>
     <div class="list" id="list"></div>
   </section>
 
   <!-- ANALYTICS -->
   <section id="v-analytics" class="hide">
-    <div class="row" style="justify-content:space-between;margin-bottom:14px"><span class="hint" style="margin:0">Tip: click any card, bar or task to see those tasks.</span><button class="btn ghost" id="pdfBtn2">⤓ Download PDF report</button></div>
+    <div class="row" style="justify-content:space-between;margin-bottom:14px"><span class="hint" style="margin:0">Tip: click any card, bar or task to see those tasks.</span><div class="row"><button class="btn p" id="weekBtn">Weekly summary</button><button class="btn ghost" id="pdfBtn2">⤓ Download PDF report</button></div></div>
     <div class="cards" id="stats"></div>
     <div class="panel"><div class="ring" id="ring"></div></div>
     <div class="panel"><h3>Pending work by type</h3><div class="legend"><span style="--c:var(--green)">Done</span><span style="--c:#9AA8AB">N/A</span><span style="--c:var(--amber)">Pending</span></div><div id="bytype"></div></div>
+    <div class="panel" id="prodPanel"><h3>Pending tasks by product</h3><div id="byprod"></div></div>
+    <div class="panel"><h3>Waiting on others</h3><div id="bywait"></div></div>
+    <div class="panel"><h3>Pending tasks by priority</h3><div id="bypri"></div></div>
     <div class="panel"><h3>Pending tasks by project</h3><div id="byproj"></div></div>
     <div class="panel"><h3>Tasks completed, last 14 days</h3><div class="cols" id="daily"></div><div class="xl" id="dailyx"></div></div>
     <div class="panel"><h3>Oldest pending tasks</h3><ol class="old" id="oldest"></ol></div>
@@ -340,6 +399,18 @@ body.is-dragging .kc{cursor:grabbing}
 
   <!-- SETTINGS -->
   <section id="v-settings" class="hide">
+    <div class="panel">
+      <h3>Products</h3>
+      <p style="margin:0 0 12px;color:var(--muted);font-size:14px">Keep the tasks of each product separate. Pick a product at the top of the Tasks page to see only its tasks, analytics and reports.</p>
+      <div class="set" id="prods"></div>
+      <div class="row"><input type="text" id="newProd" placeholder="Product name" style="max-width:260px"><button class="btn" id="addProd">Add product</button></div>
+    </div>
+    <div class="panel">
+      <h3>Templates</h3>
+      <p style="margin:0 0 12px;color:var(--muted);font-size:14px">Pick a template when you create a task and its checklist is filled in for you.</p>
+      <div class="tpls" id="tpls"></div>
+      <div class="tplnew"><input type="text" id="tplName" placeholder="Template name, e.g. Hotfix"><textarea id="tplItems" placeholder="Checklist items, one per line"></textarea><button class="btn" id="addTpl">Add template</button></div>
+    </div>
     <div class="panel">
       <h3>Checklist items for new tasks</h3>
       <p style="margin:0 0 12px;color:var(--muted);font-size:14px">These are added to every new task. You can still untick any of them when you create a task.</p>
@@ -365,12 +436,14 @@ body.is-dragging .kc{cursor:grabbing}
   <div class="db"><div class="big">⤓</div><h3>Daily backup</h3><p id="bkMsg">Save today's copy of your tasks to your computer. It takes one click.</p></div>
   <div class="df"><button type="button" class="btn" id="bkSkip">Skip today</button><button type="button" class="btn p" id="bkGo">Download backup</button></div>
 </dialog>
-<dialog id="mv"><div class="dh"><h2 id="mvT">Move task</h2><button type="button" onclick="this.closest('dialog').close()" aria-label="Close">×</button></div><div class="db"><p id="mvMsg" style="margin:0"></p></div><div class="df" id="mvActs"></div></dialog>
+<dialog id="wk"><div class="dh"><h2 id="wkT">Weekly summary</h2><button type="button" onclick="this.closest('dialog').close()" aria-label="Close">×</button></div><div class="db"><pre id="wkTxt" class="wktxt"></pre></div><div class="df"><span class="hint" id="wkMsg" style="margin-right:auto"></span><button type="button" class="btn" id="wkPdf">⤓ PDF</button><button type="button" class="btn p" id="wkCopy">Copy text</button></div></dialog>
+<dialog id="mv"><div class="dh"><h2 id="mvT">Move task</h2><button type="button" onclick="this.closest('dialog').close()" aria-label="Close">×</button></div><div class="db"><p id="mvMsg" style="margin:0"></p><div><label for="mvCmt">Comment (optional)</label><textarea id="mvCmt" placeholder="e.g. Release doc shared with QA, video recorded"></textarea></div></div><div class="df" id="mvActs"></div></dialog>
 <dialog id="det"><div class="dh"><h2>Task details</h2><button type="button" id="detX" aria-label="Close">×</button></div><div class="db" id="detBody"></div></dialog>
 <dialog id="dlg">
   <form method="dialog" id="frm">
     <div class="dh"><h2 id="dlgT">New task</h2><button type="button" id="dlgX" aria-label="Close">×</button></div>
     <div class="db">
+      <div class="g2"><div><label for="fProd">Product</label><select id="fProd"></select></div><div id="tplWrap"><label for="fTpl">Template</label><select id="fTpl"></select></div></div>
       <div><label for="fTitle">Task *</label><input type="text" id="fTitle" required></div>
       <div class="g2">
         <div><label for="fTicket">Ticket number</label><input type="text" id="fTicket" placeholder="e.g. ABC-123 (leave empty if none)"></div>
@@ -383,6 +456,7 @@ body.is-dragging .kc{cursor:grabbing}
       <div><label>File links</label><div id="fLinks"></div><button type="button" class="btn sm" id="addLink">+ Add link</button></div>
       <div id="ckWrap"><label>Checklist</label><div class="cklist" id="fChecks"></div>
         <div class="row" style="margin-top:8px"><input type="text" id="fExtra" placeholder="Extra item just for this task" style="max-width:300px"><button type="button" class="btn sm" id="addExtra">Add</button></div></div>
+      <div class="g2"><div><label for="fWait">Waiting on</label><input type="text" id="fWait" list="waitList" placeholder="Leave empty if not waiting"><datalist id="waitList"></datalist></div><div><label for="fWaitSince">Waiting since</label><input type="date" id="fWaitSince"></div></div>
       <div><label for="fNotes">Notes</label><textarea id="fNotes"></textarea></div>
     </div>
     <div class="df"><button type="button" class="btn" id="cancel">Cancel</button><button type="submit" class="btn p">Save</button></div>
@@ -395,6 +469,16 @@ const KEY='workTracker.v1';
 const DEF=['Video','Process update','Document update','Testing','Test cases','Release document'];
 let S={types:DEF.slice(),tasks:[]};
 try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);if(d&&Array.isArray(d.tasks))S=d;}}catch(e){}
+const PCOL=['#139488','#3B6FB6','#B7791F','#8E44AD','#C2413B','#2F9E6A','#D35400','#2C7A9E'];
+const DEFTPL=[{id:'t1',name:'Release ticket',items:DEF.slice()},{id:'t2',name:'Bug fix',items:['Testing','Test cases','Release document']},{id:'t3',name:'Documentation only',items:['Process update','Document update']}];
+function norm(){if(!Array.isArray(S.products))S.products=[];if(!Array.isArray(S.templates))S.templates=JSON.parse(JSON.stringify(DEFTPL));if(!Array.isArray(S.types))S.types=DEF.slice();}
+norm();
+let PROD=(()=>{try{return localStorage.getItem('workTracker.prod')||''}catch(e){return ''}})();
+if(PROD&&!S.products.some(p=>p.id===PROD))PROD='';
+const prodOf=t=>S.products.find(p=>p.id===t.product);
+const scoped=()=>PROD?S.tasks.filter(t=>t.product===PROD):S.tasks;
+const WAITERS=['QA','Client','Manager','Developer','Design','Other team'];
+const daysSince=d=>d?Math.max(0,Math.round((new Date(today())-new Date(d))/864e5)):0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){alert('Could not save in this browser. Please download a backup.');}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -406,6 +490,12 @@ const PR={high:0,medium:1,low:2};
 const isOver=t=>!isDone(t)&&t.due&&t.due<today();
 const isToday=t=>!isDone(t)&&t.due&&t.due<=today();
 const isDone=t=>t.checks.length?t.checks.every(c=>c.s!=='pending'):!!t.manualDone;
+const nowIso=()=>new Date().toISOString();
+const SL={pending:'To do',done:'Done',na:'N/A'};
+const colName=t=>isDone(t)?'Done':(t.checks.length&&t.checks.some(c=>c.s!=='pending'))?'In progress':'To do';
+function logEv(t,txt){(t.log=t.log||[]).push({at:nowIso(),text:txt});if(t.log.length>200)t.log.shift();}
+function withMoveLog(t,fn){const before=colName(t);fn();const after=colName(t);if(after!==before)logEv(t,'Moved from '+before+' to '+after);}
+const fmtAt=iso=>{const d=new Date(iso);return ymd(d)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
 const pendingCount=t=>t.checks.filter(c=>c.s==='pending').length;
 
 /* tabs */
@@ -413,45 +503,61 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
   ['tasks','analytics','settings'].forEach(v=>$('v-'+v).classList.toggle('hide',v!==b.dataset.v));
   if(b.dataset.v==='analytics')renderAnalytics();
-  if(b.dataset.v==='settings'){renderTypes();renderBackupInfo();}
+  if(b.dataset.v==='settings'){renderTypes();renderBackupInfo();renderProds();renderTpls();}
 });
 
 /* filters */
-let F='all',XF=null; /* XF: {kind:'type'|'project', v, label} */
+let F='all',XF=null,VIEW=(()=>{try{return localStorage.getItem('workTracker.view')||'status'}catch(e){return 'status'}})(); /* XF: {kind:'type'|'project', v, label} */
 function setF(f){F=f;$('flt').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.f===f||(f==='overdue'&&x.dataset.f==='today')));}
 $('flt').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{setF(c.dataset.f);XF=null;renderList();});
 function goTasks(f,xf){document.querySelector('.tabs button[data-v=tasks]').click();setF(f);XF=xf||null;$('q').value='';renderList();window.scrollTo({top:0,behavior:'smooth'});}
 $('q').oninput=renderList;
+$('pf').onchange=renderList;
+document.querySelectorAll('#vsw button').forEach(b=>b.onclick=()=>{VIEW=b.dataset.view;try{localStorage.setItem('workTracker.view',VIEW)}catch(e){}renderList();});
 
+function renderProdBar(){
+  const pb=$('prodbar');if(!S.products.length){pb.innerHTML=`<button class="pchip add" id="pAdd">+ Add your products</button>`;$('pAdd').onclick=()=>{document.querySelector('.tabs button[data-v=settings]').click();$('newProd').focus();};return;}
+  pb.innerHTML=`<span class="plabel">Product</span><button class="pchip ${PROD?'':'on'}" data-p="">All products<span class="n">${S.tasks.filter(t=>!isDone(t)).length}</span></button>`+
+    S.products.map(p=>`<button class="pchip ${PROD===p.id?'on':''}" data-p="${esc(p.id)}" style="--pc:${esc(p.color)}"><i></i>${esc(p.name)}<span class="n">${S.tasks.filter(t=>t.product===p.id&&!isDone(t)).length}</span></button>`).join('')+
+    `<button class="pchip add" id="pAdd" title="Manage products">⚙</button>`;
+  pb.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{PROD=b.dataset.p;try{localStorage.setItem('workTracker.prod',PROD)}catch(e){}XF=null;renderList();if(!$('v-analytics').classList.contains('hide'))renderAnalytics();});
+  $('pAdd').onclick=()=>{document.querySelector('.tabs button[data-v=settings]').click();$('newProd').focus();};
+}
 function renderList(){
-  $('nT').textContent=S.tasks.filter(isToday).length;
-  const oc=S.tasks.filter(isOver).length,tc=S.tasks.filter(t=>!isDone(t)&&t.due===today()).length;
+  const ST=scoped();renderProdBar();
+  $('nT').textContent=ST.filter(isToday).length;$('nW').textContent=ST.filter(t=>!isDone(t)&&t.waitOn).length;
+  const oc=ST.filter(isOver).length,tc=ST.filter(t=>!isDone(t)&&t.due===today()).length;
   $('alert').innerHTML=(oc||tc)&&!sessionStorage.getItem('wtAlertX')?`<div class="alert"><span class="ic">!</span><p>${oc?`<b>${oc} task${oc>1?'s are':' is'} overdue</b>`:''}${oc&&tc?' and ':''}${tc?`<b style="color:var(--amber)">${tc} due today</b>`:''}.</p><button class="btn sm" id="alertGo">Show them</button><button class="x" id="alertX" aria-label="Dismiss">×</button></div>`:'';
   if($('alertGo')){$('alertGo').onclick=()=>goTasks('today');$('alertX').onclick=()=>{try{sessionStorage.setItem('wtAlertX','1')}catch(e){}$('alert').innerHTML='';};}
   $('active').innerHTML=F==='overdue'||XF?`Showing:<span>${esc(F==='overdue'?'Overdue tasks':XF.label)}<button id="clrX" aria-label="Clear filter">×</button></span>`:'';
   if($('clrX'))$('clrX').onclick=()=>{XF=null;if(F==='overdue')setF('all');renderList();};
-  $('nP').textContent=S.tasks.filter(t=>!isDone(t)).length;$('nD').textContent=S.tasks.filter(isDone).length;$('nA').textContent=S.tasks.length;
+  $('nP').textContent=ST.filter(t=>!isDone(t)).length;$('nD').textContent=ST.filter(isDone).length;$('nA').textContent=ST.length;
   const q=$('q').value.trim().toLowerCase();
-  let items=S.tasks.filter(t=>F==='all'||(F==='done'?isDone(t):F==='today'?isToday(t):F==='overdue'?isOver(t):!isDone(t)));
+  let items=ST.filter(t=>F==='all'||(F==='done'?isDone(t):F==='today'?isToday(t):F==='overdue'?isOver(t):F==='waiting'?(!isDone(t)&&!!t.waitOn):!isDone(t)));
+  if(XF&&XF.kind==='wait')items=items.filter(t=>t.waitOn===XF.v);
+  if(XF&&XF.kind==='product'){}
   if(XF&&XF.kind==='type')items=items.filter(t=>t.checks.some(c=>c.n===XF.v&&c.s==='pending'));
   if(XF&&XF.kind==='project')items=items.filter(t=>(t.project||'No project')===XF.v);
+  if(XF&&XF.kind==='priority')items=items.filter(t=>(t.priority||'medium')===XF.v);
+  if($('pf').value)items=items.filter(t=>(t.priority||'medium')===$('pf').value);
   if(XF&&XF.kind==='id')items=S.tasks.filter(t=>t.id===XF.v);
-  if(q)items=items.filter(t=>[t.title,t.ticket,t.project,t.notes].join(' ').toLowerCase().includes(q));
+  if(q)items=items.filter(t=>[t.title,t.ticket,t.project,t.notes,t.waitOn,prodOf(t)?.name,...(t.comments||[]).map(c=>c.text)].join(' ').toLowerCase().includes(q));
   items.sort((a,b)=>(isDone(a)-isDone(b))||((PR[a.priority]??1)-(PR[b.priority]??1))||((a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:0)||(b.created-a.created));
   if(!items.length){$('list').innerHTML=`<div class="empty"><div class="ill">${S.tasks.length&&F==='pending'?'✓':'＋'}</div><h4>${S.tasks.length&&F==='pending'?'All caught up':S.tasks.length?'Nothing here':'No tasks yet'}</h4>${S.tasks.length&&F==='pending'?'Every task is completed. Great work.':'Click <b>+ New task</b> to add one.'}</div>`;return;}
-  const col=t=>isDone(t)?'done':(t.checks.length&&t.checks.some(c=>c.s!=='pending'))?'prog':'todo';
-  const COLS=[['todo','To do','#8A9BA0'],['prog','In progress','#D69E2E'],['done','Done','#2F9E6A']];
+  const col=VIEW==='priority'?(t=>t.priority||'medium'):(t=>isDone(t)?'done':(t.checks.length&&t.checks.some(c=>c.s!=='pending'))?'prog':'todo');
+  const COLS=VIEW==='priority'?[['high','High priority','#D9534A'],['medium','Medium priority','#D69E2E'],['low','Low priority','#5B83C2']]:[['todo','To do','#8A9BA0'],['prog','In progress','#D69E2E'],['done','Done','#2F9E6A']];
+  document.querySelectorAll('#vsw button').forEach(b=>b.classList.toggle('on-done',b.dataset.view===VIEW));
   $('list').innerHTML=`<div class="board">${COLS.map(([k,l,c])=>{const its=items.filter(t=>col(t)===k);
     return `<div class="bcol" data-col="${k}"><div class="bhead"><span class="dot" style="background:${c}"></span>${l}<span class="cnt">${its.length}</span></div><div class="bbody">${its.map(miniCard).join('')||'<div class="bempty">No tasks</div>'}</div></div>`;}).join('')}</div>`;
-  if($('det').open&&detId){const t=S.tasks.find(x=>x.id===detId);if(t)$('detBody').innerHTML=fullCard(t);else $('det').close();}
+  if($('det').open&&detId){const t=S.tasks.find(x=>x.id===detId);if(t)renderDet(t);else $('det').close();}
 }
 function miniCard(t){
   const pc=pendingCount(t),n=t.checks.length,over=isOver(t),pri=t.priority||'medium',done=isDone(t);
-  return `<button class="kc pri-b-${done?'done':pri}" data-id="${t.id}" type="button">
+  return `<button class="kc pri-b-${done?'done':pri}${done&&VIEW==='priority'?' isdone':''}" data-id="${t.id}" type="button">
     <div class="kt">${t.ticket?`<span class="key">${esc(t.ticket)}</span>`:'<span class="key nk">No ticket</span>'}${!done?`<span class="pri pri-${pri}">${pri}</span>`:''}</div>
-    <div class="kh">${esc(t.title)}</div>
+    <div class="kh">${esc(t.title)}</div>${t.waitOn&&!done?`<div class="kwait ${daysSince(t.waitSince)>=3?'long':''}">⏳ Waiting on ${esc(t.waitOn)} · ${daysSince(t.waitSince)===0?'today':daysSince(t.waitSince)+'d'}</div>`:''}${(t.comments||[]).length?`<div class="klast">“${esc(t.comments[t.comments.length-1].text)}”</div>`:''}
     ${n?`<div class="kp"><div class="pt"><i style="width:${Math.round((n-pc)/n*100)}%"></i></div><span>${n-pc}/${n}</span></div>`:''}
-    <div class="kf">${t.due?`<span class="${over?'od':''}">◷ ${esc(t.due.slice(5))}${over?' overdue':''}</span>`:''}${t.project?`<span>▣ ${esc(t.project)}</span>`:''}${t.links.length?`<span>🔗 ${t.links.length}</span>`:''}${done&&t.doneAt?`<span>✓ ${esc(t.doneAt.slice(5))}</span>`:''}</div>
+    <div class="kf">${t.due?`<span class="${over?'od':''}">◷ ${esc(t.due.slice(5))}${over?' overdue':''}</span>`:''}${prodOf(t)&&!PROD?`<span class="ptag" style="--pc:${esc(prodOf(t).color)}"><i></i>${esc(prodOf(t).name)}</span>`:''}${t.project?`<span>▣ ${esc(t.project)}</span>`:''}${t.links.length?`<span>🔗 ${t.links.length}</span>`:''}${(t.comments||[]).length?`<span>💬 ${t.comments.length}</span>`:''}${done&&t.doneAt?`<span>✓ ${esc(t.doneAt.slice(5))}</span>`:''}</div>
   </button>`;
 }
 function fullCard(t){
@@ -459,7 +565,7 @@ function fullCard(t){
     const tkIn=t.ticket?(safeUrl(t.ticketUrl)?`<a href="${esc(t.ticketUrl)}" target="_blank" rel="noopener">${esc(t.ticket)} ↗</a>`:esc(t.ticket)):(safeUrl(t.ticketUrl)?`<a href="${esc(t.ticketUrl)}" target="_blank" rel="noopener">Ticket ↗</a>`:'');const tk=tkIn?`<span class="tk">${tkIn}</span>`:'<span>No ticket</span>';
     return `<article class="task ${done?'done':''}" data-id="${t.id}">
       <div class="thead"><div><h3>${esc(t.title)}</h3>
-        <div class="meta">${tk}${t.project?`<span>▣ ${esc(t.project)}</span>`:''}${t.due?`<span>◷ Due ${esc(t.due)}</span>`:''}${done&&t.doneAt?`<span>✓ Completed ${esc(t.doneAt)}</span>`:''}</div></div>
+        <div class="meta">${tk}${prodOf(t)?`<span class="ptag" style="--pc:${esc(prodOf(t).color)}"><i></i>${esc(prodOf(t).name)}</span>`:''}${t.project?`<span>▣ ${esc(t.project)}</span>`:''}${t.waitOn&&!done?`<span class="kwait ${daysSince(t.waitSince)>=3?'long':''}">⏳ Waiting on ${esc(t.waitOn)} since ${esc(t.waitSince||'')} <button class="lnk" data-a="unwait">Clear</button></span>`:''}${t.due?`<span>◷ Due ${esc(t.due)}</span>`:''}${done&&t.doneAt?`<span>✓ Completed ${esc(t.doneAt)}</span>`:''}</div></div>
         <div class="row">${!done?`<span class="pri pri-${pri}">${pri}</span>`:''}${over?'<span class="badge b-over">Overdue</span>':''}<span class="badge ${done?'b-done':'b-pend'}">${done?'Completed':(t.checks.length?pc+' pending':'Pending')}</span>
         <div class="tact"><button class="btn sm" data-a="edit">Edit</button><button class="btn sm del" data-a="del">Delete</button></div></div></div>
       ${t.checks.length?`<div class="prog"><div class="pt"><i style="width:${Math.round((t.checks.length-pc)/t.checks.length*100)}%"></i></div><b>${t.checks.length-pc} of ${t.checks.length} done</b></div><div class="checks">${t.checks.map((c,i)=>`<div class="ck s-${c.s}"><span class="nm">${esc(c.n)}</span><div class="seg">${['pending','done','na'].map(s=>`<button data-a="ck" data-i="${i}" data-s="${s}" class="${c.s===s?'on-'+s:''}">${s==='pending'?'To do':s==='done'?'Done':'N/A'}</button>`).join('')}</div></div>`).join('')}</div>`
@@ -468,13 +574,30 @@ function fullCard(t){
       ${t.notes?`<div class="notes">${esc(t.notes)}</div>`:''}
     </article>`;}
 let detId=null;
-function openDet(id){detId=id;const t=S.tasks.find(x=>x.id===id);if(!t)return;$('detBody').innerHTML=fullCard(t);if(!$('det').open)$('det').showModal();}
+function openDet(id){detId=id;const t=S.tasks.find(x=>x.id===id);if(!t)return;renderDet(t);if(!$('det').open)$('det').showModal();}
+let tlMode='all';
+function renderDet(t){
+  const draft=$('cmtIn')?$('cmtIn').value:'';
+  const items=[...(t.comments||[]).map(c=>({...c,k:'c'})),...(tlMode==='all'?(t.log||[]).map(l=>({...l,k:'l'})):[])].sort((a,b)=>a.at<b.at?1:-1);
+  $('detBody').innerHTML=fullCard(t)+`<section class="cmts">
+    <div class="ch"><h4>Comments &amp; activity</h4><div class="seg"><button data-tl="all" class="${tlMode==='all'?'on-done':''}">All</button><button data-tl="c" class="${tlMode==='c'?'on-done':''}">Comments</button></div></div>
+    <div class="cbox"><textarea id="cmtIn" placeholder="What did you do? What is blocking? (Ctrl+Enter to post)"></textarea>
+      <div class="row" style="justify-content:space-between"><div class="quick">${['Started work','Waiting on review','Blocked','Done, needs testing'].map(q=>`<button type="button" class="chip" data-q="${q}">${q}</button>`).join('')}</div><button type="button" class="btn p sm" id="cmtGo">Add comment</button></div></div>
+    <ol class="tl">${items.map(x=>x.k==='c'?`<li class="c"><div class="tlh"><b>Comment</b><span>${esc(fmtAt(x.at))}</span><button class="lnk" data-cdel="${esc(x.id)}">Delete</button></div><div class="tlb">${esc(x.text)}</div></li>`:`<li class="l"><span>${esc(x.text)}</span><span class="t">${esc(fmtAt(x.at))}</span></li>`).join('')||'<li class="none">No comments yet.</li>'}</ol></section>`;
+  $('cmtIn').value=draft;
+  const post=()=>{const v=$('cmtIn').value.trim();if(!v)return;(t.comments=t.comments||[]).push({id:uid(),at:nowIso(),text:v});$('cmtIn').value='';save();renderList();renderDet(t);};
+  $('cmtGo').onclick=post;
+  $('cmtIn').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();post();}};
+  $('detBody').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const i=$('cmtIn');i.value=(i.value?i.value.trimEnd()+' ':'')+b.dataset.q+(b.dataset.q.endsWith('.')?'':'. ');i.focus();});
+  $('detBody').querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>{tlMode=b.dataset.tl;renderDet(t);});
+  $('detBody').querySelectorAll('[data-cdel]').forEach(b=>b.onclick=()=>{if(!confirm('Delete this comment?'))return;t.comments=t.comments.filter(c=>c.id!==b.dataset.cdel);save();renderList();renderDet(t);});
+}
 /* drag & drop (mouse: drag; touch: press and hold) */
 let drag=null,suppressClick=false;
 const colAt=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.closest('.bcol');};
 function startDrag(card,x,y){
   const r=card.getBoundingClientRect(),g=card.cloneNode(true);
-  g.classList.add('ghost');g.style.width=r.width+'px';g.style.left=r.left+'px';g.style.top=r.top+'px';document.body.appendChild(g);
+  g.classList.add('dragghost');g.style.width=r.width+'px';g.style.left=r.left+'px';g.style.top=r.top+'px';document.body.appendChild(g);
   card.classList.add('dragging');document.body.classList.add('is-dragging');
   drag={card,g,dx:x-r.left,dy:y-r.top,from:card.closest('.bcol').dataset.col,over:null};
   if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}
@@ -506,9 +629,10 @@ $('list').addEventListener('click',e=>{if(suppressClick)return;const k=e.target.
 
 function setDoneAt(t,was){const now=isDone(t);if(now&&!was)t.doneAt=today();if(!now)t.doneAt='';}
 function dropTo(id,from,to){
-  const t=S.tasks.find(x=>x.id===id);if(!t)return;const was=isDone(t),pend=t.checks.filter(c=>c.s==='pending');
+  const t=S.tasks.find(x=>x.id===id);if(!t)return;
+  if(VIEW==='priority'){const old=t.priority||'medium';if(old===to)return;t.priority=to;logEv(t,'Priority: '+old[0].toUpperCase()+old.slice(1)+' → '+to[0].toUpperCase()+to.slice(1));save();renderList();return;}const was=isDone(t),pend=t.checks.filter(c=>c.s==='pending');
   if(!t.checks.length){ /* simple task: only To do / Done */
-    t.manualDone=(to==='done');setDoneAt(t,was);save();renderList();return;}
+    withMoveLog(t,()=>{t.manualDone=(to==='done');});setDoneAt(t,was);save();renderList();return;}
   if(to==='done'){askMove(t,`Move to Done`,`${pend.length} item${pend.length>1?'s are':' is'} still to do: <b>${pend.map(c=>esc(c.n)).join(', ')}</b>. How should ${pend.length>1?'they':'it'} be marked?`,
       [['Mark all Done','p',()=>pend.forEach(c=>c.s='done')],['Mark all N/A','',()=>pend.forEach(c=>c.s='na')]],was);return;}
   if(to==='todo'){askMove(t,'Move to To do','This sets every checklist item back to <b>To do</b>.',[['Reset to To do','p',()=>t.checks.forEach(c=>c.s='pending')]],was);return;}
@@ -517,7 +641,8 @@ function dropTo(id,from,to){
 function askMove(t,title,msg,acts,was){
   $('mvT').textContent=title;$('mvMsg').innerHTML=`<b style="display:block;margin-bottom:6px">${esc(t.title)}</b>`+msg;
   $('mvActs').innerHTML='<button type="button" class="btn" data-k="-1">Cancel</button>'+acts.map((a,i)=>`<button type="button" class="btn ${a[1]}" data-k="${i}">${a[0]}</button>`).join('');
-  $('mvActs').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(k>=0){acts[k][2]();setDoneAt(t,was);save();renderList();}$('mv').close();});
+  $('mvActs').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(k>=0){withMoveLog(t,()=>{acts[k][2]();logEv(t,{'Mark all Done':'Remaining items marked Done','Mark all N/A':'Remaining items marked N/A','Reset to To do':'All items reset to To do'}[acts[k][0]]||acts[k][0]);});const cm=$('mvCmt').value.trim();if(cm)(t.comments=t.comments||[]).push({id:uid(),at:nowIso(),text:cm});setDoneAt(t,was);save();renderList();}$('mv').close();});
+  $('mvCmt').value='';
   $('mv').showModal();
 }
 $('detX').onclick=()=>$('det').close();
@@ -527,8 +652,9 @@ $('detBody').onclick=e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;
   const t=S.tasks.find(x=>x.id===b.closest('.task').dataset.id);if(!t)return;
   const was=isDone(t);
-  if(b.dataset.a==='ck'){t.checks[+b.dataset.i].s=b.dataset.s;}
-  else if(b.dataset.a==='toggle'){t.manualDone=!t.manualDone;}
+  if(b.dataset.a==='ck'){const c=t.checks[+b.dataset.i];if(c.s===b.dataset.s)return;withMoveLog(t,()=>{logEv(t,c.n+': '+SL[c.s]+' → '+SL[b.dataset.s]);c.s=b.dataset.s;});}
+  else if(b.dataset.a==='unwait'){logEv(t,'No longer waiting on '+t.waitOn+' (after '+daysSince(t.waitSince)+' days)');t.waitOn='';t.waitSince='';}
+  else if(b.dataset.a==='toggle'){withMoveLog(t,()=>{t.manualDone=!t.manualDone;});}
   else if(b.dataset.a==='edit'){$('det').close();openForm(t);return;}
   else if(b.dataset.a==='del'){if(!confirm('Delete "'+t.title+'"? This cannot be undone.'))return;S.tasks=S.tasks.filter(x=>x!==t);save();$('det').close();renderList();return;}
   const now=isDone(t);
@@ -548,6 +674,12 @@ function openForm(t){
   $('fTitle').value=t?.title||'';$('fTicket').value=t?.ticket||'';$('fTicketUrl').value=t?.ticketUrl||'';
   $('fProject').value=t?.project||'';$('fPri').value=t?.priority||'medium';$('fDue').value=t?.due||'';$('fNotes').value=t?.notes||'';
   $('fLinks').innerHTML='';(t?.links||[]).forEach(l=>linkRow(l.n,l.u));if(!t||!t.links.length)linkRow();
+  $('fProd').innerHTML='<option value="">No product</option>'+S.products.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+  $('fProd').value=t?(t.product||''):PROD;
+  $('tplWrap').style.display=t?'none':'';
+  $('fTpl').innerHTML='<option value="">Default checklist</option>'+S.templates.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+  $('waitList').innerHTML=[...new Set([...WAITERS,...S.tasks.map(x=>x.waitOn).filter(Boolean)])].map(w=>`<option value="${esc(w)}">`).join('');
+  $('fWait').value=t?.waitOn||'';$('fWaitSince').value=t?.waitSince||'';
   formChecks=t?t.checks.map(c=>({n:c.n,on:true,s:c.s})):S.types.map(n=>({n,on:true,s:'pending'}));
   if(t)S.types.forEach(n=>{if(!formChecks.some(c=>c.n===n))formChecks.push({n,on:false,s:'pending'});});
   drawChecks();
@@ -555,6 +687,8 @@ function openForm(t){
   $('dlg').showModal();$('fTitle').focus();
 }
 $('addBtn').onclick=()=>openForm();
+$('fTpl').onchange=()=>{const tp=S.templates.find(x=>x.id===$('fTpl').value);const items=tp?tp.items:S.types;const all=[...new Set([...items,...S.types,...formChecks.map(c=>c.n)])];formChecks=all.map(n=>({n,on:items.includes(n),s:'pending'}));drawChecks();};
+$('fWait').addEventListener('input',()=>{if($('fWait').value.trim()&&!$('fWaitSince').value)$('fWaitSince').value=today();if(!$('fWait').value.trim())$('fWaitSince').value='';});
 $('fTicketUrl').addEventListener('input',()=>{const m=$('fTicketUrl').value.match(/(?:browse\/|selectedIssue=|issues\/)([A-Z][A-Z0-9_]+-\d+)/i);if(m&&!$('fTicket').value.trim())$('fTicket').value=m[1].toUpperCase();const h=$('fTicketUrl').value.match(/^https?:\/\/([^.\/]+)\.atlassian\.net/i);if(h&&!$('fProject').value.trim())$('fProject').value=h[1];});
 $('addLink').onclick=()=>linkRow();
 $('addExtra').onclick=()=>{const v=$('fExtra').value.trim();if(!v)return;formChecks.push({n:v,on:true,s:'pending'});$('fExtra').value='';drawChecks();};
@@ -566,14 +700,31 @@ $('frm').onsubmit=e=>{
   const links=[...$('fLinks').children].map(r=>{const [n,u]=r.querySelectorAll('input');return{n:n.value.trim(),u:u.value.trim()};}).filter(l=>l.u);
   const bad=links.find(l=>!safeUrl(l.u))||($('fTicketUrl').value.trim()&&!safeUrl($('fTicketUrl').value.trim()));
   if(bad){alert('Links must start with https:// or http://');return;}
-  const data={title,ticket:$('fTicket').value.trim(),ticketUrl:$('fTicketUrl').value.trim(),project:$('fProject').value.trim(),priority:$('fPri').value,due:$('fDue').value,notes:$('fNotes').value.trim(),links,
+  const data={title,ticket:$('fTicket').value.trim(),ticketUrl:$('fTicketUrl').value.trim(),project:$('fProject').value.trim(),priority:$('fPri').value,product:$('fProd').value,waitOn:$('fWait').value.trim(),waitSince:$('fWait').value.trim()?($('fWaitSince').value||today()):'',due:$('fDue').value,notes:$('fNotes').value.trim(),links,
     checks:formChecks.filter(c=>c.on).map(c=>({n:c.n,s:c.s||'pending'}))};
-  if(editing){const was=isDone(editing);Object.assign(editing,data);const now=isDone(editing);if(now&&!was)editing.doneAt=today();if(!now)editing.doneAt='';}
-  else S.tasks.push({id:uid(),created:Date.now(),createdOn:today(),doneAt:'',manualDone:false,...data});
+  if(editing){const was=isDone(editing),ow=editing.waitOn||'';withMoveLog(editing,()=>Object.assign(editing,data));if(ow!==data.waitOn)logEv(editing,data.waitOn?'Now waiting on '+data.waitOn:'No longer waiting on '+ow);else logEv(editing,'Task details edited');const now=isDone(editing);if(now&&!was)editing.doneAt=today();if(!now)editing.doneAt='';}
+  else S.tasks.push({id:uid(),created:Date.now(),createdOn:today(),doneAt:'',manualDone:false,comments:[],log:[{at:nowIso(),text:'Task created'}],...data});
   save();$('dlg').close();renderList();
 };
 
 /* settings */
+function renderProds(){
+  $('prods').innerHTML=S.products.map((p,i)=>`<span><i class="sw" style="background:${esc(p.color)}"></i>${esc(p.name)} <small style="color:var(--muted)">(${S.tasks.filter(t=>t.product===p.id).length})</small><button data-ren="${i}" title="Rename" style="color:var(--muted)">✎</button><button data-i="${i}" aria-label="Remove ${esc(p.name)}">×</button></span>`).join('')||'<span style="border:0;background:none;color:var(--muted)">No products yet.</span>';
+  $('prods').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const p=S.products[+b.dataset.i],n=S.tasks.filter(t=>t.product===p.id).length;
+    if(!confirm('Remove product "'+p.name+'"?'+(n?' Its '+n+' task'+(n>1?'s':'')+' will be kept with no product.':'')))return;
+    S.tasks.forEach(t=>{if(t.product===p.id)t.product='';});S.products.splice(+b.dataset.i,1);if(PROD===p.id)PROD='';save();renderProds();renderList();});
+  $('prods').querySelectorAll('[data-ren]').forEach(b=>b.onclick=()=>{const p=S.products[+b.dataset.ren];const v=prompt('Rename product',p.name);if(v&&v.trim()){p.name=v.trim();save();renderProds();renderList();}});
+}
+$('addProd').onclick=()=>{const v=$('newProd').value.trim();if(!v)return;if(S.products.some(p=>p.name.toLowerCase()===v.toLowerCase())){alert('That product already exists.');return;}
+  S.products.push({id:uid(),name:v,color:PCOL[S.products.length%PCOL.length]});$('newProd').value='';save();renderProds();renderList();};
+$('newProd').onkeydown=e=>{if(e.key==='Enter')$('addProd').click();};
+function renderTpls(){
+  $('tpls').innerHTML=S.templates.map((x,i)=>`<div class="tpl"><div><b>${esc(x.name)}</b><span>${x.items.map(esc).join(' · ')||'No items'}</span></div><button class="btn sm del" data-i="${i}">Remove</button></div>`).join('')||'<p style="color:var(--muted);margin:0">No templates yet.</p>';
+  $('tpls').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(!confirm('Remove template "'+S.templates[+b.dataset.i].name+'"?'))return;S.templates.splice(+b.dataset.i,1);save();renderTpls();});
+}
+$('addTpl').onclick=()=>{const n=$('tplName').value.trim(),items=[...new Set($('tplItems').value.split('\n').map(x=>x.trim()).filter(Boolean))];
+  if(!n||!items.length){alert('Give the template a name and at least one checklist item.');return;}
+  S.templates.push({id:uid(),name:n,items});$('tplName').value='';$('tplItems').value='';save();renderTpls();};
 function renderTypes(){$('types').innerHTML=S.types.map((n,i)=>`<span>${esc(n)}<button data-i="${i}" aria-label="Remove ${esc(n)}">×</button></span>`).join('');
   $('types').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.types.splice(+b.dataset.i,1);save();renderTypes();});}
 $('addType').onclick=()=>{const v=$('newType').value.trim();if(!v||S.types.includes(v))return;S.types.push(v);$('newType').value='';save();renderTypes();};
@@ -591,7 +742,7 @@ function renderBackupInfo(){
   const sn=rd(SK,[]);
   $('snaps').innerHTML=sn.length?sn.slice().reverse().map(x=>`<li><span><b>${esc(x.date)}</b> · ${x.data.tasks.length} task${x.data.tasks.length===1?'':'s'}</span><button class="btn sm" data-d="${esc(x.date)}">Restore</button></li>`).join(''):'<li>No copies yet.</li>';
   $('snaps').querySelectorAll('button[data-d]').forEach(b=>b.onclick=()=>{const x=rd(SK,[]).find(y=>y.date===b.dataset.d);if(!x)return;
-    if(!confirm('Go back to your data from '+x.date+'? Changes made after that will be lost.'))return;S=JSON.parse(JSON.stringify(x.data));save();renderTypes();renderList();alert('Restored data from '+x.date+'.');});
+    if(!confirm('Go back to your data from '+x.date+'? Changes made after that will be lost.'))return;S=JSON.parse(JSON.stringify(x.data));norm();save();renderTypes();renderList();alert('Restored data from '+x.date+'.');});
 }
 /* daily snapshot (first open of the day) */
 (function(){const sn=rd(SK,[]);if(S.tasks.length&&!sn.some(x=>x.date===today())){sn.push({date:today(),data:S});while(sn.length>7)sn.shift();wr(SK,sn);}})();
@@ -605,11 +756,18 @@ if(S.tasks.length&&M.lastPrompt!==today()&&M.lastBackup!==today()){
   setTimeout(()=>{try{$('bk').showModal();}catch(e){}},400);
 }
 $('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||!Array.isArray(d.tasks)||!Array.isArray(d.types))throw 0;
-  if(!confirm('Replace your current tasks with this backup ('+d.tasks.length+' tasks)?'))return;S=d;save();renderTypes();renderList();alert('Backup restored.');}catch(x){alert('This is not a valid backup file.');}};r.readAsText(f);e.target.value='';};
+  if(!confirm('Replace your current tasks with this backup ('+d.tasks.length+' tasks)?'))return;S=d;norm();save();renderTypes();renderList();alert('Backup restored.');}catch(x){alert('This is not a valid backup file.');}};r.readAsText(f);e.target.value='';};
 
 /* analytics */
 function renderAnalytics(){
-  const T=S.tasks,done=T.filter(isDone),pend=T.filter(t=>!isDone(t)),over=pend.filter(t=>t.due&&t.due<today());
+  const T=scoped(),done=T.filter(isDone),pend=T.filter(t=>!isDone(t)),over=pend.filter(t=>t.due&&t.due<today());
+  $('prodPanel').style.display=PROD||!S.products.length?'none':'';
+  if(!PROD&&S.products.length){const rows=[...S.products.map(p=>[p.id,p.name,p.color]),['','No product','#9AA8AB']].map(([id,n,c])=>[id,n,c,pend.filter(t=>(t.product||'')===id).length]).filter(r=>r[0]||r[3]),mx=Math.max(1,...rows.map(r=>r[3]));
+    $('byprod').innerHTML=rows.map(([id,n,c,k])=>`<div class="hb click" data-pid="${esc(id)}"><span>${esc(n)}</span><div class="track"><i style="width:${k/mx*100}%;background:${esc(c)}"></i></div><span><b>${k}</b> pending</span></div>`).join('');
+    $('byprod').querySelectorAll('.hb').forEach(el=>el.onclick=()=>{if(el.dataset.pid){PROD=el.dataset.pid;try{localStorage.setItem('workTracker.prod',PROD)}catch(e){}}goTasks('pending');});}
+  const wl=[...new Set(pend.map(t=>t.waitOn).filter(Boolean))].map(w=>{const ts=pend.filter(t=>t.waitOn===w);return [w,ts.length,Math.max(...ts.map(t=>daysSince(t.waitSince)))];}).sort((a,b)=>b[2]-a[2]);
+  $('bywait').innerHTML=wl.length?wl.map(([w,n,d])=>`<div class="hb click wrow" data-w="${esc(w)}"><span>⏳ ${esc(w)}</span><span class="muted">${n} task${n>1?'s':''}</span><span class="${d>=3?'od':''}"><b>${d}</b> day${d===1?'':'s'}</span></div>`).join('')+'<p class="hint" style="margin:8px 0 0">Days = longest wait for each.</p>':'<p style="color:var(--muted);margin:0">Nothing is waiting on anyone.</p>';
+  $('bywait').querySelectorAll('.hb').forEach(el=>el.onclick=()=>goTasks('waiting',{kind:'wait',v:el.dataset.w,label:'Waiting on '+el.dataset.w}));
   const items=T.flatMap(t=>t.checks),pi=items.filter(c=>c.s==='pending').length;
   $('stats').innerHTML=[[T.length,'Total tasks','#139488','≡'],[pend.length,'Pending tasks','#B7791F','!'],[over.length,'Overdue','#C2413B','◷'],[pi,'Pending checklist items','#3B6FB6','☐']].map(([n,l,c,ic],i)=>`<div class="stat click" role="button" tabindex="0" data-go="${['all','pending','overdue','pending'][i]}" style="--c:${c}"><i>${ic}</i><b>${n}</b><span>${l}</span></div>`).join('');
   $('stats').querySelectorAll('.stat').forEach(el=>{el.onclick=()=>goTasks(el.dataset.go);el.onkeydown=e=>{if(e.key==='Enter')el.click();};});
@@ -619,6 +777,9 @@ function renderAnalytics(){
   $('bytype').innerHTML=names.length?names.map(n=>{const a=items.filter(c=>c.n===n),d=a.filter(c=>c.s==='done').length,na=a.filter(c=>c.s==='na').length,p=a.length-d-na,w=x=>(x/a.length*100)+'%';
     return `<div class="hb click" data-type="${esc(n)}" title="Show tasks where ${esc(n)} is pending"><span>${esc(n)}</span><div class="track"><i style="width:${w(d)};background:var(--green)"></i><i style="width:${w(na)};background:#9AA8AB"></i><i style="width:${w(p)};background:var(--amber)"></i></div><span><b>${p}</b> pending</span></div>`;}).join(''):'<p style="color:var(--muted);margin:0">No checklist items yet.</p>';
   $('bytype').querySelectorAll('.hb').forEach(el=>el.onclick=()=>goTasks('pending',{kind:'type',v:el.dataset.type,label:el.dataset.type+' pending'}));
+  const pris=[['high','High','#D9534A'],['medium','Medium','#D69E2E'],['low','Low','#5B83C2']].map(([k,l,c])=>[k,l,c,pend.filter(t=>(t.priority||'medium')===k).length]),prm=Math.max(1,...pris.map(x=>x[3]));
+  $('bypri').innerHTML=pris.map(([k,l,c,n])=>`<div class="hb click" data-pr="${k}"><span>${l}</span><div class="track"><i style="width:${n/prm*100}%;background:${c}"></i></div><span><b>${n}</b> pending</span></div>`).join('');
+  $('bypri').querySelectorAll('.hb').forEach(el=>el.onclick=()=>goTasks('pending',{kind:'priority',v:el.dataset.pr,label:el.querySelector('span').textContent+' priority'}));
   const projs=[...new Set(pend.map(t=>t.project||'No project'))].map(p=>[p,pend.filter(t=>(t.project||'No project')===p).length]).sort((a,b)=>b[1]-a[1]),pm=Math.max(1,...projs.map(x=>x[1]));
   $('byproj').innerHTML=projs.length?projs.map(([p,n])=>`<div class="hb click" data-p="${esc(p)}"><span>${esc(p)}</span><div class="track"><i style="width:${n/pm*100}%;background:linear-gradient(90deg,#1FB5A6,#0E7C73)"></i></div><span><b>${n}</b> pending</span></div>`).join(''):'<p style="color:var(--muted);margin:0">Nothing pending.</p>';
   $('byproj').querySelectorAll('.hb').forEach(el=>el.onclick=()=>goTasks('pending',{kind:'project',v:el.dataset.p,label:'Project: '+el.dataset.p}));
@@ -633,16 +794,35 @@ function renderAnalytics(){
 
 /* PDF report */
 function buildReport(){
-  const T=S.tasks,pend=T.filter(t=>!isDone(t)).sort((a,b)=>((PR[a.priority]??1)-(PR[b.priority]??1))||((a.due||'9999')<(b.due||'9999')?-1:1)),
+  const T=scoped(),pend=T.filter(t=>!isDone(t)).sort((a,b)=>((PR[a.priority]??1)-(PR[b.priority]??1))||((a.due||'9999')<(b.due||'9999')?-1:1)),
     done=T.filter(isDone),wk=new Date();wk.setDate(wk.getDate()-7);const w=ymd(wk);
   const recent=done.filter(t=>t.doneAt&&t.doneAt>=w);
-  $('report').innerHTML=`<h1>Work Tracker report</h1><div class="sub">Generated ${new Date().toLocaleString()}</div>
+  $('report').innerHTML=`<h1>Work Tracker report${PROD&&S.products.find(p=>p.id===PROD)?' · '+esc(S.products.find(p=>p.id===PROD).name):''}</h1><div class="sub">Generated ${new Date().toLocaleString()}</div>
   <div class="sum"><div><b>${T.length}</b>Total tasks</div><div><b>${pend.length}</b>Pending</div><div><b>${T.filter(isOver).length}</b>Overdue</div><div><b>${recent.length}</b>Completed in last 7 days</div></div>
-  <h2>Pending tasks (${pend.length})</h2>${pend.length?`<table><tr><th>Task</th><th>Ticket</th><th>Project</th><th>Priority</th><th>Due</th><th>Still to do</th></tr>${pend.map(t=>`<tr><td>${esc(t.title)}</td><td>${esc(t.ticket)}</td><td>${esc(t.project)}</td><td>${esc(t.priority||'medium')}</td><td class="${isOver(t)?'od':''}">${esc(t.due)}${isOver(t)?' (overdue)':''}</td><td>${t.checks.filter(c=>c.s==='pending').map(c=>esc(c.n)).join(', ')||'—'}</td></tr>`).join('')}</table>`:'<p>Nothing pending.</p>'}
+  <h2>Pending tasks (${pend.length})</h2>${pend.length?`<table><tr><th>Task</th><th>Ticket</th><th>Project</th><th>Priority</th><th>Due</th><th>Waiting on</th><th>Still to do</th><th>Latest comment</th></tr>${pend.map(t=>`<tr><td>${esc(t.title)}</td><td>${esc(t.ticket)}</td><td>${esc(t.project)}</td><td>${esc(t.priority||'medium')}</td><td class="${isOver(t)?'od':''}">${esc(t.due)}${isOver(t)?' (overdue)':''}</td><td>${t.waitOn?esc(t.waitOn)+' ('+daysSince(t.waitSince)+'d)':''}</td><td>${t.checks.filter(c=>c.s==='pending').map(c=>esc(c.n)).join(', ')||'—'}</td><td>${(t.comments||[]).length?esc(t.comments[t.comments.length-1].text):''}</td></tr>`).join('')}</table>`:'<p>Nothing pending.</p>'}
   <h2>Completed in the last 7 days (${recent.length})</h2>${recent.length?`<table><tr><th>Task</th><th>Ticket</th><th>Project</th><th>Completed</th></tr>${recent.map(t=>`<tr><td>${esc(t.title)}</td><td>${esc(t.ticket)}</td><td>${esc(t.project)}</td><td>${esc(t.doneAt)}</td></tr>`).join('')}</table>`:'<p>None.</p>'}`;
 }
 function printReport(){buildReport();const old=document.title;document.title='Work-Tracker-'+today();window.print();setTimeout(()=>document.title=old,500);}
 $('pdfBtn').onclick=printReport;$('pdfBtn2').onclick=printReport;
+function weekText(){
+  const T=scoped(),d0=new Date();const dow=(d0.getDay()+6)%7;const mon=new Date(d0);mon.setDate(d0.getDate()-dow);const ms=ymd(mon),nx=new Date(mon);nx.setDate(mon.getDate()+13);const ne=ymd(nx);
+  const pn=PROD&&S.products.find(p=>p.id===PROD)?S.products.find(p=>p.id===PROD).name:'';
+  const done=T.filter(t=>isDone(t)&&t.doneAt&&t.doneAt>=ms),pend=T.filter(t=>!isDone(t)),prog=pend.filter(t=>t.checks.some(c=>c.s!=='pending')),
+    wait=pend.filter(t=>t.waitOn),over=pend.filter(isOver),due=pend.filter(t=>t.due&&t.due>=today()&&t.due<=ne),newT=T.filter(t=>t.createdOn>=ms);
+  const tk=t=>(t.ticket?t.ticket+' – ':'')+t.title;
+  const last=t=>(t.comments||[]).length?' — "'+t.comments[t.comments.length-1].text.replace(/\s+/g,' ').slice(0,120)+'"':'';
+  const sec=(h,arr,f)=>arr.length?`\n${h} (${arr.length})\n`+arr.map(t=>'• '+f(t)).join('\n')+'\n':'';
+  return `Weekly summary${pn?' – '+pn:''}\nWeek of ${ms} (to ${today()})\n\nCompleted: ${done.length} · New: ${newT.length} · Still open: ${pend.length} · Overdue: ${over.length}\n`+
+    sec('✅ Completed this week',done,t=>tk(t))+
+    sec('🔄 In progress',prog,t=>tk(t)+' ('+(t.checks.length-pendingCount(t))+'/'+t.checks.length+' done)'+last(t))+
+    sec('📌 Not started yet',pend.filter(t=>!t.checks.some(c=>c.s!=='pending')),t=>tk(t)+(t.priority==='high'?' (high priority)':''))+
+    sec('⏳ Waiting on others',wait,t=>tk(t)+' – waiting on '+t.waitOn+' for '+daysSince(t.waitSince)+' day(s)')+
+    sec('⚠️ Overdue',over,t=>tk(t)+' – was due '+t.due)+
+    sec('📅 Due in the next two weeks',due,t=>tk(t)+' – due '+t.due);
+}
+$('weekBtn').onclick=()=>{$('wkTxt').textContent=weekText();$('wkMsg').textContent='';$('wk').showModal();};
+$('wkCopy').onclick=async()=>{const txt=$('wkTxt').textContent;try{await navigator.clipboard.writeText(txt);$('wkMsg').textContent='Copied. Paste it in email, Slack or WhatsApp.';}catch(e){const r=document.createRange();r.selectNodeContents($('wkTxt'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);$('wkMsg').textContent='Press Ctrl+C to copy the selected text.';}};
+$('wkPdf').onclick=()=>{$('report').innerHTML='<pre style="white-space:pre-wrap;font:13px/1.55 system-ui,sans-serif">'+esc(weekText())+'</pre>';$('wk').close();const old=document.title;document.title='Weekly-summary-'+today();window.print();setTimeout(()=>document.title=old,500);};
 
 renderList();
 })();
