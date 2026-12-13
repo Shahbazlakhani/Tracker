@@ -276,6 +276,17 @@ select{appearance:auto}
 .chip{white-space:nowrap;display:inline-flex;align-items:center}
 .chips{flex-wrap:wrap}
 @media(max-width:760px){.chip{padding:6px 10px}.chip .n{margin-left:5px}}
+/* drag */
+.kc{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.kc.dragging{opacity:.35}
+.ghost{position:fixed;z-index:1000;pointer-events:none;transform:rotate(2deg) scale(1.03);box-shadow:0 20px 40px -12px rgba(0,0,0,.45)!important;margin:0}
+body.is-dragging{cursor:grabbing;-webkit-user-select:none;user-select:none}
+body.is-dragging .kc{cursor:grabbing}
+.bcol{transition:background .15s,box-shadow .15s}
+.bcol.over{background:var(--soft);box-shadow:inset 0 0 0 2px var(--teal)}
+.dhint{background:var(--ambersoft);color:var(--amber);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:12px}
+#mv{width:min(480px,92vw)}
+.bhead::after{content:"";}
 /* daily backup */
 #bk{width:min(460px,92vw)}
 #bk .db{text-align:center;padding:26px 26px 10px}
@@ -312,6 +323,7 @@ select{appearance:auto}
       <button class="btn ghost" id="pdfBtn" title="Download a PDF report">⤓ PDF</button>
     </div>
     <div class="active" id="active"></div>
+    <p class="hint" style="margin:-6px 0 12px">Drag a card to another column. On a phone, press and hold a card, then drag.</p>
     <div class="list" id="list"></div>
   </section>
 
@@ -353,6 +365,7 @@ select{appearance:auto}
   <div class="db"><div class="big">⤓</div><h3>Daily backup</h3><p id="bkMsg">Save today's copy of your tasks to your computer. It takes one click.</p></div>
   <div class="df"><button type="button" class="btn" id="bkSkip">Skip today</button><button type="button" class="btn p" id="bkGo">Download backup</button></div>
 </dialog>
+<dialog id="mv"><div class="dh"><h2 id="mvT">Move task</h2><button type="button" onclick="this.closest('dialog').close()" aria-label="Close">×</button></div><div class="db"><p id="mvMsg" style="margin:0"></p></div><div class="df" id="mvActs"></div></dialog>
 <dialog id="det"><div class="dh"><h2>Task details</h2><button type="button" id="detX" aria-label="Close">×</button></div><div class="db" id="detBody"></div></dialog>
 <dialog id="dlg">
   <form method="dialog" id="frm">
@@ -456,7 +469,57 @@ function fullCard(t){
     </article>`;}
 let detId=null;
 function openDet(id){detId=id;const t=S.tasks.find(x=>x.id===id);if(!t)return;$('detBody').innerHTML=fullCard(t);if(!$('det').open)$('det').showModal();}
-$('list').onclick=e=>{const k=e.target.closest('.kc');if(k)openDet(k.dataset.id);};
+/* drag & drop (mouse: drag; touch: press and hold) */
+let drag=null,suppressClick=false;
+const colAt=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.closest('.bcol');};
+function startDrag(card,x,y){
+  const r=card.getBoundingClientRect(),g=card.cloneNode(true);
+  g.classList.add('ghost');g.style.width=r.width+'px';g.style.left=r.left+'px';g.style.top=r.top+'px';document.body.appendChild(g);
+  card.classList.add('dragging');document.body.classList.add('is-dragging');
+  drag={card,g,dx:x-r.left,dy:y-r.top,from:card.closest('.bcol').dataset.col,over:null};
+  if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}
+}
+function moveDrag(x,y){if(!drag)return;drag.g.style.left=(x-drag.dx)+'px';drag.g.style.top=(y-drag.dy)+'px';
+  drag.g.style.display='none';const c=colAt(x,y);drag.g.style.display='';
+  document.querySelectorAll('.bcol.over').forEach(el=>el!==c&&el.classList.remove('over'));if(c)c.classList.add('over');drag.over=c?c.dataset.col:null;
+  const pad=60;if(y<pad)window.scrollBy(0,-12);else if(y>innerHeight-pad)window.scrollBy(0,12);}
+function endDrag(){if(!drag)return;const {card,g,from,over}=drag;g.remove();card.classList.remove('dragging');document.body.classList.remove('is-dragging');
+  document.querySelectorAll('.bcol.over').forEach(el=>el.classList.remove('over'));drag=null;suppressClick=true;setTimeout(()=>suppressClick=false,50);
+  if(over&&over!==from)dropTo(card.dataset.id,from,over);}
+let press=null;
+$('list').addEventListener('pointerdown',e=>{
+  const card=e.target.closest('.kc');if(!card||e.button>0)return;
+  press={card,x:e.clientX,y:e.clientY,id:e.pointerId,touch:e.pointerType!=='mouse',timer:null};
+  if(press.touch)press.timer=setTimeout(()=>{if(press){startDrag(card,press.x,press.y);}},380);
+});
+window.addEventListener('pointermove',e=>{
+  if(drag){moveDrag(e.clientX,e.clientY);return;}
+  if(!press)return;const d=Math.hypot(e.clientX-press.x,e.clientY-press.y);
+  if(press.touch){if(d>10){clearTimeout(press.timer);press=null;}return;}
+  if(d>6){startDrag(press.card,press.x,press.y);moveDrag(e.clientX,e.clientY);press=null;}
+});
+window.addEventListener('pointerup',()=>{if(press){clearTimeout(press.timer);press=null;}if(drag)endDrag();});
+window.addEventListener('pointercancel',()=>{if(press){clearTimeout(press.timer);press=null;}if(drag){drag.over=null;endDrag();}});
+document.addEventListener('touchmove',e=>{if(drag)e.preventDefault();},{passive:false});
+document.addEventListener('contextmenu',e=>{if(drag||(press&&press.touch))e.preventDefault();});
+$('list').addEventListener('click',e=>{if(suppressClick)return;const k=e.target.closest('.kc');if(k)openDet(k.dataset.id);});
+
+function setDoneAt(t,was){const now=isDone(t);if(now&&!was)t.doneAt=today();if(!now)t.doneAt='';}
+function dropTo(id,from,to){
+  const t=S.tasks.find(x=>x.id===id);if(!t)return;const was=isDone(t),pend=t.checks.filter(c=>c.s==='pending');
+  if(!t.checks.length){ /* simple task: only To do / Done */
+    t.manualDone=(to==='done');setDoneAt(t,was);save();renderList();return;}
+  if(to==='done'){askMove(t,`Move to Done`,`${pend.length} item${pend.length>1?'s are':' is'} still to do: <b>${pend.map(c=>esc(c.n)).join(', ')}</b>. How should ${pend.length>1?'they':'it'} be marked?`,
+      [['Mark all Done','p',()=>pend.forEach(c=>c.s='done')],['Mark all N/A','',()=>pend.forEach(c=>c.s='na')]],was);return;}
+  if(to==='todo'){askMove(t,'Move to To do','This sets every checklist item back to <b>To do</b>.',[['Reset to To do','p',()=>t.checks.forEach(c=>c.s='pending')]],was);return;}
+  if(to==='prog'){openDet(id);$('detBody').insertAdjacentHTML('afterbegin',`<div class="dhint">${from==='done'?'Set at least one item back to <b>To do</b> to reopen this task.':'Mark at least one item as <b>Done</b> or <b>N/A</b> to start this task.'}</div>`);}
+}
+function askMove(t,title,msg,acts,was){
+  $('mvT').textContent=title;$('mvMsg').innerHTML=`<b style="display:block;margin-bottom:6px">${esc(t.title)}</b>`+msg;
+  $('mvActs').innerHTML='<button type="button" class="btn" data-k="-1">Cancel</button>'+acts.map((a,i)=>`<button type="button" class="btn ${a[1]}" data-k="${i}">${a[0]}</button>`).join('');
+  $('mvActs').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(k>=0){acts[k][2]();setDoneAt(t,was);save();renderList();}$('mv').close();});
+  $('mv').showModal();
+}
 $('detX').onclick=()=>$('det').close();
 $('det').addEventListener('close',()=>{detId=null;});
 $('det').addEventListener('click',e=>{if(e.target===$('det'))$('det').close();});
