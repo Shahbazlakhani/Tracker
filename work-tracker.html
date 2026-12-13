@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<style>
+:root{--bg:#F3F6F6;--card:#fff;--ink:#10262B;--muted:#5C7075;--line:#DCE5E5;--deep:#0B3A41;--teal:#16867F;--soft:#E3F1EF;--red:#C2413B;--redsoft:#FBE9E7;--amber:#B7791F;--ambersoft:#FDF3E1;--green:#1F7A4D;--greensoft:#E3F4EA}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--teal)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header{background:var(--deep);color:#fff}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px}
+.top h1{font-size:18px;margin:0;font-weight:700}
+.tabs{display:flex;gap:4px;background:rgba(255,255,255,.08);padding:4px;border-radius:999px}
+.tabs button{border:0;background:none;color:#cfe3e0;padding:7px 16px;border-radius:999px;cursor:pointer;font-weight:600}
+.tabs button.on{background:#fff;color:var(--deep)}
+main{padding:24px 0 60px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--teal)}
+.btn.p{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.sm{padding:4px 10px;font-size:13px}
+.btn.del{color:var(--red)}
+input[type=text],input[type=url],input[type=date],select,textarea{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;width:100%}
+textarea{min-height:60px;resize:vertical}
+label{font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.bar input[type=text]{max-width:280px}
+.chips{display:flex;gap:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-weight:600;font-size:13px}
+.chip.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+.list{display:flex;flex-direction:column;gap:12px}
+.task{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--red);border-radius:14px;padding:16px 18px}
+.task.done{border-left-color:var(--green)}
+.thead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.thead h3{margin:0;font-size:17px}
+.meta{font-size:13px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;margin-top:4px}
+.badge{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.b-pend{background:var(--redsoft);color:var(--red)}
+.b-done{background:var(--greensoft);color:var(--green)}
+.b-over{background:var(--red);color:#fff}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:12px}
+.ck{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 6px 12px;border-radius:10px;background:var(--bg);font-size:14px}
+.ck .nm{overflow-wrap:anywhere}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
+.seg button{border:0;background:#fff;padding:3px 8px;font-size:12px;font-weight:700;cursor:pointer;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg .on-pending{background:var(--ambersoft);color:var(--amber)}
+.seg .on-done{background:var(--greensoft);color:var(--green)}
+.seg .on-na{background:#E9EDEE;color:#44585C}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.links a{font-size:13px;background:var(--soft);padding:4px 10px;border-radius:8px;text-decoration:none;font-weight:600;overflow-wrap:anywhere}
+.notes{margin-top:10px;font-size:14px;color:var(--muted);white-space:pre-wrap}
+.tact{display:flex;gap:6px}
+.empty{text-align:center;color:var(--muted);padding:50px 20px;background:#fff;border:1px dashed var(--line);border-radius:14px}
+dialog{border:0;border-radius:18px;padding:0;width:min(680px,94vw);box-shadow:0 30px 70px -20px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(5,25,30,.5)}
+.dh{background:var(--deep);color:#fff;padding:16px 22px;display:flex;justify-content:space-between;align-items:center}
+.dh h2{margin:0;font-size:17px}
+.dh button{background:rgba(255,255,255,.15);border:0;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:18px}
+.db{padding:20px 22px;display:grid;gap:14px;max-height:70vh;overflow:auto}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.df{padding:14px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+.linkrow{display:grid;grid-template-columns:1fr 1.4fr auto;gap:6px;margin-bottom:6px}
+.cklist{display:flex;flex-wrap:wrap;gap:8px}
+.cklist label{display:flex;gap:6px;align-items:center;background:var(--bg);padding:6px 10px;border-radius:8px;color:var(--ink);font-weight:500;margin:0;cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.stat b{display:block;font-size:28px;line-height:1.1}
+.stat span{font-size:13px;color:var(--muted)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.panel h3{margin:0 0 12px;font-size:16px}
+.hb{display:grid;grid-template-columns:150px 1fr 70px;gap:10px;align-items:center;margin-bottom:8px;font-size:14px}
+.track{background:var(--bg);border-radius:6px;height:14px;overflow:hidden;display:flex}
+.track i{display:block;height:100%}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-bottom:12px;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.cols{display:flex;align-items:flex-end;gap:6px;height:150px;border-bottom:1px solid var(--line);padding-top:10px}
+.cols div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--muted)}
+.cols i{display:block;width:100%;max-width:34px;background:var(--teal);border-radius:5px 5px 0 0;min-height:2px}
+.cols b{font-size:11px;color:var(--ink)}
+.xl{display:flex;gap:6px;font-size:10px;color:var(--muted);margin-top:4px}
+.xl span{flex:1;text-align:center}
+.old li{margin-bottom:6px}
+.set{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.set span{background:var(--bg);padding:5px 6px 5px 12px;border-radius:8px;display:flex;gap:6px;align-items:center;font-size:14px}
+.set span button{border:0;background:none;color:var(--red);cursor:pointer;font-weight:700}
+.hide{display:none!important}
+@media(max-width:760px){.cards{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}.linkrow{grid-template-columns:1fr}.hb{grid-template-columns:100px 1fr 50px}.top h1{font-size:15px}.tabs button{padding:6px 10px}}
+
+/* ---------- polish ---------- */
+:root{--bg:#EEF3F3;--line:#E1E8E8;--deep:#08323A;--teal:#139488;--soft:#E2F3F0;--shadow:0 1px 2px rgba(8,50,58,.06),0 8px 24px -12px rgba(8,50,58,.18)}
+body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 500px at 80% -10%,#DDF0EC 0%,transparent 60%),var(--bg);min-height:100vh}
+header{background:linear-gradient(120deg,#062A31 0%,#0B4650 55%,#0F5E63 100%);box-shadow:0 10px 30px -18px rgba(0,0,0,.5);position:sticky;top:0;z-index:5}
+.top{height:66px}
+.top h1{display:flex;align-items:center;gap:10px;font-size:19px;letter-spacing:-.01em}
+.top h1 .logo{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#7FE3D3,#1FB5A6);display:grid;place-items:center;color:#06343B;font-weight:900;font-size:16px;box-shadow:0 4px 12px -4px rgba(127,227,211,.7)}
+.top h1 small{display:block;font-size:11px;font-weight:500;color:#9FCBC5;letter-spacing:0}
+.tabs{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08)}
+.tabs button{transition:.2s}
+.tabs button:hover{color:#fff}
+.tabs button.on{background:#fff;color:var(--deep);box-shadow:0 4px 12px -6px rgba(0,0,0,.4)}
+main{padding-top:28px}
+.bar{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:var(--shadow);margin-bottom:20px}
+.bar input[type=text]{border:0;background:var(--bg);flex:1;max-width:none;min-width:180px}
+.btn{border-radius:12px;transition:.15s}
+.btn.p{background:linear-gradient(135deg,#17A193,#0E7C73);border:0;box-shadow:0 6px 16px -8px rgba(19,148,136,.9)}
+.btn.p:hover{filter:brightness(1.06)}
+.chip{transition:.15s}
+.chip.on{background:var(--deep)}
+.chip .n{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:rgba(8,50,58,.08);font-size:11px;text-align:center}
+.chip.on .n{background:rgba(255,255,255,.2)}
+.task{border:1px solid var(--line);border-left:0;border-radius:18px;padding:18px 20px 18px 24px;box-shadow:var(--shadow);position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s}
+.task:hover{transform:translateY(-1px);box-shadow:0 2px 4px rgba(8,50,58,.06),0 16px 32px -16px rgba(8,50,58,.25)}
+.task::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,#E36A5E,#C2413B)}
+.task.done::before{background:linear-gradient(180deg,#43C08A,#1F7A4D)}
+.task.done{background:linear-gradient(180deg,#fff,#F7FCF9)}
+.thead h3{font-size:17px;letter-spacing:-.01em}
+.meta span{display:inline-flex;align-items:center;gap:5px}
+.meta .tk{background:var(--soft);color:#0C6A62;padding:1px 8px;border-radius:6px;font-weight:700}
+.meta .tk a{color:inherit;text-decoration:none}
+.prog{display:flex;align-items:center;gap:10px;margin-top:12px}
+.prog .pt{flex:1;height:8px;background:#EDF2F2;border-radius:999px;overflow:hidden}
+.prog .pt i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#1FB5A6,#43C08A);transition:width .3s}
+.prog b{font-size:12px;color:var(--muted);min-width:70px;text-align:right}
+.ck{background:#F6F9F9;border:1px solid #EBF0F0;border-radius:12px;padding:7px 8px 7px 12px}
+.ck.s-done{background:#F0FAF4;border-color:#D5EEDF}
+.ck.s-na{background:#F4F5F6;border-color:#E7EAEB}
+.ck.s-na .nm{color:#8A9A9D;text-decoration:line-through}
+.ck .nm{font-weight:500}
+.seg{border-radius:9px;background:#fff}
+.seg button{padding:4px 9px;transition:.12s}
+.seg button:hover{color:var(--ink)}
+.links a{background:#fff;border:1px solid var(--line);color:#0C6A62;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.links a::before{content:"";width:14px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1'/%3E%3Cpath d='M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1'/%3E%3Cpath d='M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1'/%3E%3C/svg%3E") center/contain no-repeat}
+.links a:hover{border-color:var(--teal);background:var(--soft)}
+.notes{background:#FBFAF5;border:1px dashed #E8E2CC;border-radius:10px;padding:8px 12px;color:#5E5A48}
+.empty{border-radius:18px;padding:60px 20px;box-shadow:var(--shadow);border:0}
+.empty .ill{width:72px;height:72px;margin:0 auto 14px;border-radius:22px;background:linear-gradient(135deg,var(--soft),#fff);display:grid;place-items:center;font-size:32px;color:var(--teal)}
+.empty h4{margin:0 0 6px;color:var(--ink);font-size:17px}
+dialog{border-radius:22px;overflow:hidden}
+dialog[open]{animation:pop .18s ease-out}
+@keyframes pop{from{transform:translateY(10px) scale(.98);opacity:0}}
+.dh{background:linear-gradient(120deg,#062A31,#0F5E63);padding:18px 22px}
+input[type=text]:focus,input[type=url]:focus,input[type=date]:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(19,148,136,.15)}
+.cklist label{border:1px solid var(--line);transition:.15s}
+.cklist label:has(input:checked){background:var(--soft);border-color:#B5E0D8}
+.stat{border-radius:18px;box-shadow:var(--shadow);border:0;position:relative;overflow:hidden;padding:18px 18px 16px}
+.stat::after{content:"";position:absolute;right:-20px;top:-20px;width:80px;height:80px;border-radius:50%;background:var(--c);opacity:.12}
+.stat i{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--c);color:#fff;font-style:normal;font-weight:800;margin-bottom:10px;font-size:15px}
+.stat b{font-size:30px;letter-spacing:-.02em}
+.panel{border-radius:18px;box-shadow:var(--shadow);border:0;padding:20px 22px}
+.panel h3{font-size:15px}
+.track{height:12px;border-radius:999px}
+.cols i{background:linear-gradient(180deg,#1FB5A6,#0E7C73);border-radius:6px 6px 2px 2px}
+.ring{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.ring svg{flex:none}
+.ring p{margin:0;color:var(--muted);font-size:14px;max-width:46ch}
+.ring b.big{display:block;font-size:22px;color:var(--ink);margin-bottom:4px}
+.set span{border:1px solid var(--line);background:#fff}
+@media(max-width:760px){.top h1 small{display:none}.top h1 span:last-child{font-size:15px}.top h1 .logo{width:28px;height:28px;font-size:14px}.tabs button{padding:6px 9px;font-size:13px}.top{gap:8px}.bar{padding:8px}.task{padding:16px 14px 16px 18px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <h1><span class="logo">✓</span><span>Work Tracker<small>Nothing slips through</small></span></h1>
+  <nav class="tabs"><button data-v="tasks" class="on">Tasks</button><button data-v="analytics">Analytics</button><button data-v="settings">Settings</button></nav>
+</div></header>
+
+<main class="wrap">
+  <!-- TASKS -->
+  <section id="v-tasks">
+    <div class="bar">
+      <button class="btn p" id="addBtn">+ New task</button>
+      <input type="text" id="q" placeholder="Search title, ticket, notes…">
+      <div class="chips" id="flt">
+        <button class="chip on" data-f="pending">Pending<span class="n" id="nP">0</span></button>
+        <button class="chip" data-f="done">Completed<span class="n" id="nD">0</span></button>
+        <button class="chip" data-f="all">All<span class="n" id="nA">0</span></button>
+      </div>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <!-- ANALYTICS -->
+  <section id="v-analytics" class="hide">
+    <div class="cards" id="stats"></div>
+    <div class="panel"><div class="ring" id="ring"></div></div>
+    <div class="panel"><h3>Pending work by type</h3><div class="legend"><span style="--c:var(--green)">Done</span><span style="--c:#9AA8AB">N/A</span><span style="--c:var(--amber)">Pending</span></div><div id="bytype"></div></div>
+    <div class="panel"><h3>Tasks completed, last 14 days</h3><div class="cols" id="daily"></div><div class="xl" id="dailyx"></div></div>
+    <div class="panel"><h3>Oldest pending tasks</h3><ol class="old" id="oldest"></ol></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="v-settings" class="hide">
+    <div class="panel">
+      <h3>Checklist items for new tasks</h3>
+      <p style="margin:0 0 12px;color:var(--muted);font-size:14px">These are added to every new task. You can still untick any of them when you create a task.</p>
+      <div class="set" id="types"></div>
+      <div class="row"><input type="text" id="newType" placeholder="e.g. Client demo" style="max-width:260px"><button class="btn" id="addType">Add item</button></div>
+    </div>
+    <div class="panel">
+      <h3>Backup</h3>
+      <p style="margin:0 0 12px;color:var(--muted);font-size:14px">Your data is saved in this browser only. Download a backup from time to time, and use it to move your data to another computer or browser.</p>
+      <div class="row"><button class="btn" id="exp">Download backup</button><label class="btn" style="margin:0;color:var(--ink)">Restore backup<input type="file" id="imp" accept=".json" hidden></label></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <form method="dialog" id="frm">
+    <div class="dh"><h2 id="dlgT">New task</h2><button type="button" id="dlgX" aria-label="Close">×</button></div>
+    <div class="db">
+      <div><label for="fTitle">Task *</label><input type="text" id="fTitle" required></div>
+      <div class="g2">
+        <div><label for="fTicket">Ticket number</label><input type="text" id="fTicket" placeholder="e.g. ABC-123 (leave empty if none)"></div>
+        <div><label for="fTicketUrl">Ticket link</label><input type="url" id="fTicketUrl" placeholder="https://…atlassian.net/browse/ABC-123"></div>
+      </div>
+      <div class="g2">
+        <div><label for="fProject">Project / Jira site</label><input type="text" id="fProject" list="projList"><datalist id="projList"></datalist></div>
+        <div><label for="fDue">Due date</label><input type="date" id="fDue"></div>
+      </div>
+      <div><label>File links</label><div id="fLinks"></div><button type="button" class="btn sm" id="addLink">+ Add link</button></div>
+      <div id="ckWrap"><label>Checklist</label><div class="cklist" id="fChecks"></div>
+        <div class="row" style="margin-top:8px"><input type="text" id="fExtra" placeholder="Extra item just for this task" style="max-width:300px"><button type="button" class="btn sm" id="addExtra">Add</button></div></div>
+      <div><label for="fNotes">Notes</label><textarea id="fNotes"></textarea></div>
+    </div>
+    <div class="df"><button type="button" class="btn" id="cancel">Cancel</button><button type="submit" class="btn p">Save</button></div>
+  </form>
+</dialog>
+
+<script>
+(function(){
+const KEY='workTracker.v1';
+const DEF=['Video','Process update','Document update','Testing','Test cases','Release document'];
+let S={types:DEF.slice(),tasks:[]};
+try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);if(d&&Array.isArray(d.tasks))S=d;}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){alert('Could not save in this browser. Please download a backup.');}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>new Date().toISOString().slice(0,10);
+const isDone=t=>t.checks.length?t.checks.every(c=>c.s!=='pending'):!!t.manualDone;
+const pendingCount=t=>t.checks.filter(c=>c.s==='pending').length;
+
+/* tabs */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  ['tasks','analytics','settings'].forEach(v=>$('v-'+v).classList.toggle('hide',v!==b.dataset.v));
+  if(b.dataset.v==='analytics')renderAnalytics();
+  if(b.dataset.v==='settings')renderTypes();
+});
+
+/* filters */
+let F='pending';
+$('flt').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{F=c.dataset.f;$('flt').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));renderList();});
+$('q').oninput=renderList;
+
+function renderList(){
+  $('nP').textContent=S.tasks.filter(t=>!isDone(t)).length;$('nD').textContent=S.tasks.filter(isDone).length;$('nA').textContent=S.tasks.length;
+  const q=$('q').value.trim().toLowerCase();
+  let items=S.tasks.filter(t=>F==='all'||(F==='done'?isDone(t):!isDone(t)));
+  if(q)items=items.filter(t=>[t.title,t.ticket,t.project,t.notes].join(' ').toLowerCase().includes(q));
+  items.sort((a,b)=>(isDone(a)-isDone(b))||((a.due||'9999')<(b.due||'9999')?-1:1)||(b.created-a.created));
+  if(!items.length){$('list').innerHTML=`<div class="empty"><div class="ill">${S.tasks.length&&F==='pending'?'✓':'＋'}</div><h4>${S.tasks.length&&F==='pending'?'All caught up':S.tasks.length?'Nothing here':'No tasks yet'}</h4>${S.tasks.length&&F==='pending'?'Every task is completed. Great work.':'Click <b>+ New task</b> to add one.'}</div>`;return;}
+  $('list').innerHTML=items.map(t=>{
+    const done=isDone(t),pc=pendingCount(t),over=!done&&t.due&&t.due<today();
+    const tkIn=t.ticket?(safeUrl(t.ticketUrl)?`<a href="${esc(t.ticketUrl)}" target="_blank" rel="noopener">${esc(t.ticket)} ↗</a>`:esc(t.ticket)):(safeUrl(t.ticketUrl)?`<a href="${esc(t.ticketUrl)}" target="_blank" rel="noopener">Ticket ↗</a>`:'');const tk=tkIn?`<span class="tk">${tkIn}</span>`:'<span>No ticket</span>';
+    return `<article class="task ${done?'done':''}" data-id="${t.id}">
+      <div class="thead"><div><h3>${esc(t.title)}</h3>
+        <div class="meta">${tk}${t.project?`<span>▣ ${esc(t.project)}</span>`:''}${t.due?`<span>◷ Due ${esc(t.due)}</span>`:''}${done&&t.doneAt?`<span>✓ Completed ${esc(t.doneAt)}</span>`:''}</div></div>
+        <div class="row">${over?'<span class="badge b-over">Overdue</span>':''}<span class="badge ${done?'b-done':'b-pend'}">${done?'Completed':(t.checks.length?pc+' pending':'Pending')}</span>
+        <div class="tact"><button class="btn sm" data-a="edit">Edit</button><button class="btn sm del" data-a="del">Delete</button></div></div></div>
+      ${t.checks.length?`<div class="prog"><div class="pt"><i style="width:${Math.round((t.checks.length-pc)/t.checks.length*100)}%"></i></div><b>${t.checks.length-pc} of ${t.checks.length} done</b></div><div class="checks">${t.checks.map((c,i)=>`<div class="ck s-${c.s}"><span class="nm">${esc(c.n)}</span><div class="seg">${['pending','done','na'].map(s=>`<button data-a="ck" data-i="${i}" data-s="${s}" class="${c.s===s?'on-'+s:''}">${s==='pending'?'To do':s==='done'?'Done':'N/A'}</button>`).join('')}</div></div>`).join('')}</div>`
+        :`<div style="margin-top:10px"><button class="btn sm" data-a="toggle">${t.manualDone?'Mark as pending':'Mark as completed'}</button></div>`}
+      ${t.links.length?`<div class="links">${t.links.map(l=>safeUrl(l.u)?`<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.n||l.u)}</a>`:'').join('')}</div>`:''}
+      ${t.notes?`<div class="notes">${esc(t.notes)}</div>`:''}
+    </article>`;}).join('');
+}
+$('list').onclick=e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const t=S.tasks.find(x=>x.id===b.closest('.task').dataset.id);if(!t)return;
+  const was=isDone(t);
+  if(b.dataset.a==='ck'){t.checks[+b.dataset.i].s=b.dataset.s;}
+  else if(b.dataset.a==='toggle'){t.manualDone=!t.manualDone;}
+  else if(b.dataset.a==='edit'){openForm(t);return;}
+  else if(b.dataset.a==='del'){if(!confirm('Delete "'+t.title+'"? This cannot be undone.'))return;S.tasks=S.tasks.filter(x=>x!==t);save();renderList();return;}
+  const now=isDone(t);
+  if(now&&!was)t.doneAt=today(); if(!now)t.doneAt='';
+  save();renderList();
+};
+
+/* form */
+let editing=null,formChecks=[];
+function linkRow(n='',u=''){const d=document.createElement('div');d.className='linkrow';
+  d.innerHTML=`<input type="text" placeholder="Name (e.g. Release doc)" value="${esc(n)}"><input type="url" placeholder="https://drive.google.com/…" value="${esc(u)}"><button type="button" class="btn sm del">×</button>`;
+  d.querySelector('button').onclick=()=>d.remove();$('fLinks').appendChild(d);}
+function drawChecks(){$('fChecks').innerHTML=formChecks.map((c,i)=>`<label><input type="checkbox" data-i="${i}" ${c.on?'checked':''}> ${esc(c.n)}</label>`).join('')||'<span style="color:var(--muted);font-size:14px">No checklist items.</span>';
+  $('fChecks').querySelectorAll('input').forEach(x=>x.onchange=()=>formChecks[+x.dataset.i].on=x.checked);}
+function openForm(t){
+  editing=t||null;$('dlgT').textContent=t?'Edit task':'New task';
+  $('fTitle').value=t?.title||'';$('fTicket').value=t?.ticket||'';$('fTicketUrl').value=t?.ticketUrl||'';
+  $('fProject').value=t?.project||'';$('fDue').value=t?.due||'';$('fNotes').value=t?.notes||'';
+  $('fLinks').innerHTML='';(t?.links||[]).forEach(l=>linkRow(l.n,l.u));if(!t||!t.links.length)linkRow();
+  formChecks=t?t.checks.map(c=>({n:c.n,on:true,s:c.s})):S.types.map(n=>({n,on:true,s:'pending'}));
+  if(t)S.types.forEach(n=>{if(!formChecks.some(c=>c.n===n))formChecks.push({n,on:false,s:'pending'});});
+  drawChecks();
+  $('projList').innerHTML=[...new Set(S.tasks.map(x=>x.project).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join('');
+  $('dlg').showModal();$('fTitle').focus();
+}
+$('addBtn').onclick=()=>openForm();
+$('addLink').onclick=()=>linkRow();
+$('addExtra').onclick=()=>{const v=$('fExtra').value.trim();if(!v)return;formChecks.push({n:v,on:true,s:'pending'});$('fExtra').value='';drawChecks();};
+$('fExtra').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('addExtra').click();}};
+$('cancel').onclick=$('dlgX').onclick=()=>$('dlg').close();
+$('frm').onsubmit=e=>{
+  e.preventDefault();
+  const title=$('fTitle').value.trim();if(!title){$('fTitle').focus();return;}
+  const links=[...$('fLinks').children].map(r=>{const [n,u]=r.querySelectorAll('input');return{n:n.value.trim(),u:u.value.trim()};}).filter(l=>l.u);
+  const bad=links.find(l=>!safeUrl(l.u))||($('fTicketUrl').value.trim()&&!safeUrl($('fTicketUrl').value.trim()));
+  if(bad){alert('Links must start with https:// or http://');return;}
+  const data={title,ticket:$('fTicket').value.trim(),ticketUrl:$('fTicketUrl').value.trim(),project:$('fProject').value.trim(),due:$('fDue').value,notes:$('fNotes').value.trim(),links,
+    checks:formChecks.filter(c=>c.on).map(c=>({n:c.n,s:c.s||'pending'}))};
+  if(editing){const was=isDone(editing);Object.assign(editing,data);const now=isDone(editing);if(now&&!was)editing.doneAt=today();if(!now)editing.doneAt='';}
+  else S.tasks.push({id:uid(),created:Date.now(),createdOn:today(),doneAt:'',manualDone:false,...data});
+  save();$('dlg').close();renderList();
+};
+
+/* settings */
+function renderTypes(){$('types').innerHTML=S.types.map((n,i)=>`<span>${esc(n)}<button data-i="${i}" aria-label="Remove ${esc(n)}">×</button></span>`).join('');
+  $('types').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.types.splice(+b.dataset.i,1);save();renderTypes();});}
+$('addType').onclick=()=>{const v=$('newType').value.trim();if(!v||S.types.includes(v))return;S.types.push(v);$('newType').value='';save();renderTypes();};
+$('newType').onkeydown=e=>{if(e.key==='Enter')$('addType').click();};
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='work-tracker-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href);};
+$('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||!Array.isArray(d.tasks)||!Array.isArray(d.types))throw 0;
+  if(!confirm('Replace your current tasks with this backup ('+d.tasks.length+' tasks)?'))return;S=d;save();renderTypes();renderList();alert('Backup restored.');}catch(x){alert('This is not a valid backup file.');}};r.readAsText(f);e.target.value='';};
+
+/* analytics */
+function renderAnalytics(){
+  const T=S.tasks,done=T.filter(isDone),pend=T.filter(t=>!isDone(t)),over=pend.filter(t=>t.due&&t.due<today());
+  const items=T.flatMap(t=>t.checks),pi=items.filter(c=>c.s==='pending').length;
+  $('stats').innerHTML=[[T.length,'Total tasks','#139488','≡'],[pend.length,'Pending tasks','#B7791F','!'],[over.length,'Overdue','#C2413B','◷'],[pi,'Pending checklist items','#3B6FB6','☐']].map(([n,l,c,ic])=>`<div class="stat" style="--c:${c}"><i>${ic}</i><b>${n}</b><span>${l}</span></div>`).join('');
+  const pct=T.length?Math.round(done.length/T.length*100):0,R=44,C=2*Math.PI*R;
+  $('ring').innerHTML=`<svg width="110" height="110" viewBox="0 0 110 110"><circle cx="55" cy="55" r="${R}" fill="none" stroke="#EDF2F2" stroke-width="12"/><circle cx="55" cy="55" r="${R}" fill="none" stroke="#139488" stroke-width="12" stroke-linecap="${pct?'round':'butt'}" stroke-dasharray="${C*pct/100} ${C}" transform="rotate(-90 55 55)"/><text x="55" y="61" text-anchor="middle" font-size="20" font-weight="800" fill="#10262B">${pct}%</text></svg><div><b class="big">${done.length} of ${T.length} tasks completed</b><p>${pend.length?pend.length+' task'+(pend.length>1?'s are':' is')+' still waiting on '+pi+' checklist item'+(pi===1?'':'s')+'.':'Everything is up to date.'}</p></div>`;
+  const names=[...new Set(items.map(c=>c.n))];
+  $('bytype').innerHTML=names.length?names.map(n=>{const a=items.filter(c=>c.n===n),d=a.filter(c=>c.s==='done').length,na=a.filter(c=>c.s==='na').length,p=a.length-d-na,w=x=>(x/a.length*100)+'%';
+    return `<div class="hb"><span>${esc(n)}</span><div class="track"><i style="width:${w(d)};background:var(--green)"></i><i style="width:${w(na)};background:#9AA8AB"></i><i style="width:${w(p)};background:var(--amber)"></i></div><span><b>${p}</b> pending</span></div>`;}).join(''):'<p style="color:var(--muted);margin:0">No checklist items yet.</p>';
+  const days=[...Array(14)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-13+i);return d.toISOString().slice(0,10);});
+  const cnt=days.map(d=>done.filter(t=>t.doneAt===d).length),mx=Math.max(1,...cnt);
+  $('daily').innerHTML=cnt.map(c=>`<div><b>${c||''}</b><i style="height:${c/mx*100}%"></i></div>`).join('');
+  $('dailyx').innerHTML=days.map(d=>`<span>${d.slice(8)}</span>`).join('');
+  const old=pend.slice().sort((a,b)=>a.created-b.created).slice(0,5);
+  $('oldest').innerHTML=old.length?old.map(t=>`<li><b>${esc(t.title)}</b>${t.ticket?' · '+esc(t.ticket):''} · added ${esc(t.createdOn)} · ${t.checks.length?pendingCount(t)+' items pending':'pending'}</li>`).join(''):'<li style="list-style:none;color:var(--muted)">Nothing pending. Well done.</li>';
+}
+
+renderList();
+})();
+</script>
+</body>
+</html>
