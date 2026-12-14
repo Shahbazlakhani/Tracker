@@ -655,12 +655,49 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
 .fadd{display:grid;grid-template-columns:1fr 1.6fr auto;gap:6px}
 .fadd input{height:32px;padding:4px 10px;font-size:13px;border-radius:6px}
 @media(max-width:640px){.fadd{grid-template-columns:1fr}.fk{display:none}}
+
+/* sticky notes */
+.hdr-r{display:flex;align-items:center;gap:8px}
+.nbtn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer}
+.nbtn:hover{background:var(--chk)}
+.nbtn b{font-size:11px;background:var(--accent);color:#fff;border-radius:999px;padding:0 6px;min-width:18px;text-align:center}
+.nbtn b:empty{display:none}
+@media(prefers-color-scheme:dark){.nbtn b{color:#1D2125}}
+#notesLayer{position:fixed;inset:0;pointer-events:none;z-index:40}
+.note{position:fixed;pointer-events:auto;background:var(--nb);color:var(--nf);border-radius:8px;box-shadow:0 12px 32px -8px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.08);display:flex;flex-direction:column;resize:both;overflow:hidden;min-width:240px;min-height:150px;max-width:90vw;max-height:85vh}
+.note.min{resize:none;min-height:0;height:auto!important}
+.note.min textarea,.note.min .nf{display:none}
+.nh{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 10px;cursor:move;background:rgba(0,0,0,.05);touch-action:none}
+.nt{flex:1;min-width:0;border:0!important;background:transparent!important;color:inherit!important;font-weight:700;font-size:13.5px;padding:2px 4px!important;height:26px;box-shadow:none!important}
+.nt:focus{background:rgba(255,255,255,.55)!important}
+.nb{display:flex;gap:2px}
+.ni{border:0;background:none;color:inherit;opacity:.65;width:26px;height:26px;border-radius:5px;cursor:pointer;font-size:15px;font-weight:700}
+.ni:hover{opacity:1;background:rgba(0,0,0,.08)}
+.ntx{flex:1;border:0!important;background:transparent!important;color:inherit!important;resize:none;padding:10px 12px!important;font-size:14px;line-height:1.6;font-family:inherit;outline:none;box-shadow:none!important;min-height:0!important}
+.ntx::placeholder{color:inherit;opacity:.5}
+.nf{display:flex;align-items:center;gap:4px;padding:6px 8px;border-top:1px solid rgba(0,0,0,.08);flex-wrap:wrap}
+.nfb{border:0;background:rgba(0,0,0,.07);color:inherit;border-radius:5px;padding:4px 8px;font-size:12px;font-weight:700;cursor:pointer}
+.nfb:hover{background:rgba(0,0,0,.14)}
+.nfb.del{background:none;opacity:.6;margin-left:auto}.nfb.del:hover{opacity:1}
+.nst{font-size:11px;opacity:.65;margin-left:4px}
+.npop{position:fixed;top:62px;right:max(16px,calc((100vw - 1180px)/2 + 20px));z-index:45;width:300px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 14px 34px -10px rgba(0,0,0,.4);padding:10px}
+.npl{display:grid;gap:4px;margin-top:8px;max-height:320px;overflow:auto}
+.npi{display:flex;align-items:center;gap:8px;padding:6px;border-radius:6px}
+.npi:hover{background:var(--chk)}
+.npi div{flex:1;min-width:0}.npi b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.npi span{font-size:11.5px;color:var(--muted)}
+.nsw{width:12px;height:12px;border-radius:3px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+@media(max-width:760px){.nbtn span{display:none}.nbtn{padding:0 9px}
+ .note{left:8px!important;right:8px;width:auto!important;top:auto!important;bottom:8px;height:46vh!important;resize:none}
+ .npop{right:8px;left:8px;width:auto}}
+@media print{#notesLayer,.npop{display:none!important}}
+@media(max-width:760px){.top{min-width:0}.hdr-r{min-width:0;flex:1;justify-content:flex-end}.hdr-r .tabs{min-width:0;max-width:none!important;flex:0 1 auto}.nbtn{flex:none;height:32px}}
 </style>
 </head>
 <body>
 <header><div class="wrap top">
   <h1><span class="logo">✓</span><span>Work Tracker<small>Nothing slips through</small></span></h1>
-  <nav class="tabs"><button data-v="tasks" class="on">Tasks</button><button data-v="analytics">Analytics</button><button data-v="team">Team</button><button data-v="history">History</button><button data-v="settings">Settings</button></nav>
+  <div class="hdr-r"><button class="nbtn" id="nBtn" title="Sticky notes (Alt+N)" aria-haspopup="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h9l7-7V5a2 2 0 0 0-2-2h-4"/><path d="M14 21v-5a2 2 0 0 1 2-2h5"/></svg><span>Notes</span><b id="nCount"></b></button>
+  <nav class="tabs"><button data-v="tasks" class="on">Tasks</button><button data-v="analytics">Analytics</button><button data-v="team">Team</button><button data-v="history">History</button><button data-v="settings">Settings</button></nav></div>
 </div></header>
 
 <main class="wrap">
@@ -769,6 +806,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
 </main>
 <div id="report"></div>
 <div id="toasts" aria-live="polite"></div>
+<div id="notesLayer"></div>
+<div class="npop" id="nPop" hidden></div>
 
 <dialog id="bk">
   <div class="db"><div class="big">⤓</div><h3>Daily backup</h3><p id="bkMsg">Save today's copy of your tasks to your computer. It takes one click.</p></div>
@@ -843,7 +882,8 @@ let S={types:DEF.slice(),tasks:[]};
 try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);if(d&&Array.isArray(d.tasks))S=d;}}catch(e){}
 const PCOL=['#139488','#3B6FB6','#B7791F','#8E44AD','#C2413B','#2F9E6A','#D35400','#2C7A9E'];
 const DEFTPL=[{id:'t1',name:'Release ticket',items:DEF.slice()},{id:'t2',name:'Bug fix',items:['Testing','Test cases','Release document']},{id:'t3',name:'Documentation only',items:['Process update','Document update']}];
-function norm(){if(!Array.isArray(S.products))S.products=[];if(!Array.isArray(S.templates))S.templates=JSON.parse(JSON.stringify(DEFTPL));if(!Array.isArray(S.types))S.types=DEF.slice();if(!Array.isArray(S.team))S.team=[];if(!Array.isArray(S.trash))S.trash=[];if(!Array.isArray(S.history)){S.history=[];const kk=x=>/created|Imported/i.test(x)?'Created':/^Moved to product/.test(x)?'Product':/^Moved from/.test(x)?'Status':/ssign/.test(x)?'Assigned':/^Priority/.test(x)?'Priority':/^Reminder/.test(x)?'Reminder':/waiting/i.test(x)?'Waiting':/edited/.test(x)?'Edited':/→/.test(x)?'Checklist':'Other';
+function norm(){if(!Array.isArray(S.products))S.products=[];if(!Array.isArray(S.templates))S.templates=JSON.parse(JSON.stringify(DEFTPL));if(!Array.isArray(S.types))S.types=DEF.slice();if(!Array.isArray(S.team))S.team=[];if(!Array.isArray(S.trash))S.trash=[];if(!Array.isArray(S.notes))S.notes=[];
+if(!Array.isArray(S.history)){S.history=[];const kk=x=>/created|Imported/i.test(x)?'Created':/^Moved to product/.test(x)?'Product':/^Moved from/.test(x)?'Status':/ssign/.test(x)?'Assigned':/^Priority/.test(x)?'Priority':/^Reminder/.test(x)?'Reminder':/waiting/i.test(x)?'Waiting':/edited/.test(x)?'Edited':/→/.test(x)?'Checklist':'Other';
   S.tasks.forEach(t=>{(t.log||[]).forEach(l=>S.history.push({at:l.at,a:kk(l.text),id:t.id,title:t.title,prod:t.product||'',detail:/^Task created$/.test(l.text)?'':l.text}));(t.comments||[]).forEach(c=>S.history.push({at:c.at,a:'Comment',id:t.id,title:t.title,prod:t.product||'',detail:c.text}));});
   S.history.sort((a,b)=>a.at<b.at?-1:1);}}
 norm();
@@ -1438,6 +1478,74 @@ function renderHistory(){
 $('hQ').oninput=renderHistory;$('hK').onchange=renderHistory;$('hD').onchange=renderHistory;
 $('hCsv').onclick=()=>{const rows=[['Date','Time','Action','Task','Product','Details']].concat(S.history.map(h=>[fmtAt(h.at).slice(0,10),fmtAt(h.at).slice(11),h.a==='Purged'?'Deleted forever':h.a,h.title,S.products.find(p=>p.id===h.prod)?.name||'',h.detail]));
   const csv=rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='work-tracker-history-'+today()+'.csv';document.body.appendChild(a);a.click();a.remove();};
+
+/* ================= sticky notes ================= */
+const NCOL=[['yellow','#FFF4B8','#5C4A00'],['blue','#DDEBFF','#0B3B80'],['green','#DCF5E5','#11522F'],['pink','#FFE0EA','#7A1636'],['grey','#ECEEF1','#2B3440']];
+const ncol=k=>NCOL.find(c=>c[0]===k)||NCOL[0];
+let nTimer=null;const nSave=()=>{clearTimeout(nTimer);nTimer=setTimeout(save,300);};
+function newNote(){const k=S.notes.filter(x=>x.open).length,d=new Date();
+  const n={id:uid(),title:'Meeting notes – '+d.toLocaleDateString([], {day:'numeric',month:'short'})+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),
+    text:'',color:'yellow',open:true,min:false,x:Math.max(16,innerWidth-370-k*24),y:80+k*24,w:340,h:300,created:nowIso()};
+  S.notes.push(n);save();renderNotes();const ta=document.querySelector(`.note[data-id="${n.id}"] textarea`);if(ta)ta.focus();}
+const cleanLine=l=>l.replace(/^\s*(✅\s*)?([-*•▪◦·]|\d+[.)]|\[\s?[xX ]?\s?\])?\s*/,'').trim();
+const isMade=l=>/^\s*✅/.test(l);
+const markDone=l=>cleanLine(l)&&!isMade(l)?'✅ '+l.replace(/^\s+/,''):l;
+function noteToTasks(n,lines){let c=0;
+  lines.forEach(l=>{if(isMade(l))return;let title=cleanLine(l);if(!title)return;let owner='';
+    const m=title.match(/^(.*?)\s*@\s*([^@]+)$/);if(m&&m[1]){title=m[1].trim();owner=m[2].trim();}
+    const now=nowIso(),t={id:uid(),created:Date.now(),createdOn:today(),doneAt:'',manualDone:false,title,ticket:'',ticketUrl:'',project:'',priority:'medium',product:PROD||'',owner,due:'',notes:'',links:[],waitOn:'',waitSince:'',reminder:null,checks:[],
+      comments:[{id:uid(),at:now,text:'From note: '+(n.title||'Meeting notes')}],log:[{at:now,text:'Task created from note'}]};
+    S.tasks.push(t);hist('Created',t,'From note: '+(n.title||''));c++;});
+  if(c){save();renderList();}return c;}
+function renderNotes(){
+  const open=S.notes.filter(n=>n.open);$('nCount').textContent=S.notes.length?S.notes.length:'';
+  const L=$('notesLayer');
+  [...L.children].forEach(el=>{if(!open.some(n=>n.id===el.dataset.id))el.remove();});
+  open.forEach(n=>{let el=L.querySelector(`.note[data-id="${n.id}"]`);const [ck,bg,fg]=ncol(n.color);
+    if(!el){el=document.createElement('div');el.className='note';el.dataset.id=n.id;
+      el.innerHTML=`<div class="nh"><input class="nt" aria-label="Note title"><div class="nb"><button class="ni" data-n="color" title="Change colour">●</button><button class="ni" data-n="min" title="Minimise">–</button><button class="ni" data-n="close" title="Close (the note is kept)">×</button></div></div>
+      <textarea class="ntx" placeholder="Type notes here, one point per line.&#10;Tip: add @name to assign, e.g. Fix login @Arsalan"></textarea>
+      <div class="nf"><button class="nfb" data-n="line" title="Make a task from the line where the cursor is (or the selected lines)">＋ Line → task</button><button class="nfb" data-n="all">All lines → tasks</button><span class="nst"></span><button class="nfb del" data-n="del" title="Delete note">Delete</button></div>`;
+      L.appendChild(el);
+      const ta=el.querySelector('textarea'),ti=el.querySelector('.nt'),st=el.querySelector('.nst');ta.value=n.text;ti.value=n.title;
+      ta.addEventListener('input',()=>{n.text=ta.value;nSave();st.textContent='Saved';});
+      ti.addEventListener('input',()=>{n.title=ti.value;nSave();});
+      el.addEventListener('pointerdown',()=>{if(L.lastElementChild!==el)L.appendChild(el);},true);
+      const hd=el.querySelector('.nh');
+      hd.addEventListener('pointerdown',e=>{if(e.target.closest('button,input'))return;e.preventDefault();const sx=e.clientX-n.x,sy=e.clientY-n.y;hd.setPointerCapture(e.pointerId);
+        const mv=ev=>{n.x=Math.min(Math.max(0,ev.clientX-sx),innerWidth-80);n.y=Math.min(Math.max(0,ev.clientY-sy),innerHeight-40);el.style.left=n.x+'px';el.style.top=n.y+'px';};
+        const up=()=>{hd.removeEventListener('pointermove',mv);hd.removeEventListener('pointerup',up);nSave();};
+        hd.addEventListener('pointermove',mv);hd.addEventListener('pointerup',up);});
+      if(window.ResizeObserver)new ResizeObserver(()=>{if(n.min||!el.isConnected||innerWidth<=760)return;const r=el.getBoundingClientRect();if(r.width>100){n.w=Math.round(r.width);n.h=Math.round(r.height);nSave();}}).observe(el);
+      el.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;const a=b.dataset.n;
+        if(a==='close'){n.open=false;save();renderNotes();}
+        else if(a==='min'){n.min=!n.min;save();renderNotes();}
+        else if(a==='color'){const i=NCOL.findIndex(c=>c[0]===n.color);n.color=NCOL[(i+1)%NCOL.length][0];save();renderNotes();}
+        else if(a==='del'){if(!confirm('Delete this note? Tasks already made from it stay.'))return;S.notes=S.notes.filter(x=>x!==n);save();renderNotes();}
+        else if(a==='line'){const v=ta.value,s0=ta.selectionStart,s1=ta.selectionEnd;const a0=v.lastIndexOf('\n',s0-1)+1;let a1=v.indexOf('\n',s1>s0?s1-1:s0);if(a1<0)a1=v.length;
+          const lines=v.slice(a0,a1).split('\n');const made=noteToTasks(n,lines);if(!made){st.textContent=lines.some(isMade)?'Already a task':'Click on a line first';return;}
+          ta.value=v.slice(0,a0)+lines.map(markDone).join('\n')+v.slice(a1);n.text=ta.value;save();st.textContent=made+' task'+(made>1?'s':'')+' created';}
+        else if(a==='all'){const lines=ta.value.split('\n'),cand=lines.filter(l=>cleanLine(l)&&!isMade(l)).length;if(!cand){st.textContent='No new lines';return;}
+          if(!confirm('Create '+cand+' task'+(cand>1?'s':'')+' from this note?'))return;const made=noteToTasks(n,lines);ta.value=lines.map(markDone).join('\n');n.text=ta.value;save();st.textContent=made+' tasks created';}
+      });
+    }
+    el.style.left=Math.min(n.x,innerWidth-80)+'px';el.style.top=Math.min(n.y,innerHeight-40)+'px';
+    el.classList.toggle('min',!!n.min);el.style.setProperty('--nb',bg);el.style.setProperty('--nf',fg);
+    if(!n.min){el.style.width=n.w+'px';el.style.height=n.h+'px';}else{el.style.height='';}
+    const mb=el.querySelector('[data-n=min]');mb.textContent=n.min?'▢':'–';mb.title=n.min?'Expand':'Minimise';
+  });
+  if(!$('nPop').hidden)renderNPop();
+}
+function renderNPop(){
+  $('nPop').innerHTML=`<button class="btn p sm" id="nNew" style="width:100%">＋ New note</button>`+(S.notes.length?`<div class="npl">${S.notes.slice().reverse().map(n=>`<div class="npi" data-id="${n.id}"><span class="nsw" style="background:${ncol(n.color)[1]}"></span><div><b>${esc(n.title||'Note')}</b><span>${(n.text||'').split('\n').filter(x=>x.trim()).length} lines${n.open?' · on screen':''}</span></div><button class="btn sm" data-op="${n.open?'hide':'show'}">${n.open?'Hide':'Show'}</button></div>`).join('')}</div>`:'<p class="hint" style="margin:8px 2px 0">No notes yet.</p>');
+  $('nNew').onclick=()=>{$('nPop').hidden=true;newNote();};
+  $('nPop').querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{const n=S.notes.find(x=>x.id===b.closest('.npi').dataset.id);n.open=b.dataset.op==='show';n.min=false;save();renderNotes();});
+}
+$('nBtn').onclick=e=>{e.stopPropagation();if(!S.notes.length){newNote();return;}const p=$('nPop');p.hidden=!p.hidden;if(!p.hidden)renderNPop();};
+document.addEventListener('click',e=>{if(!$('nPop').hidden&&!e.target.closest('#nPop,#nBtn'))$('nPop').hidden=true;});
+addEventListener('keydown',e=>{if(e.altKey&&(e.key==='n'||e.key==='N')){e.preventDefault();newNote();}});
+addEventListener('resize',()=>renderNotes());
+renderNotes();
 
 function loadDemo(){
   if(S.tasks.some(t=>t.demo)){alert('Sample tasks are already added.');return;}
