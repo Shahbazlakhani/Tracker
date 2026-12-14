@@ -699,6 +699,24 @@ body.solo #det::backdrop{background:var(--bg)}
 body.solo [data-a=newtab]{display:none}
 body.solo #det{box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .solomsg{position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:100;background:#1F845A;color:#fff;font-weight:700;padding:10px 18px;border-radius:8px;box-shadow:0 10px 26px -8px rgba(0,0,0,.4)}
+
+/* multi-select */
+#selBtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+body.selmode .kc{padding-left:38px!important;cursor:pointer}
+body.selmode .kc::after{content:"";position:absolute;left:12px;top:13px;width:16px;height:16px;border:2px solid var(--muted);border-radius:4px;background:var(--surface)}
+body.selmode .kc.sel{outline:2px solid var(--accent);outline-offset:-1px}
+body.selmode .kc.sel::after{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2'/%3E%3C/svg%3E") center/12px no-repeat;border-color:var(--accent)}
+body.selmode .list{padding-bottom:80px}
+.bulk{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:45;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 34px -10px rgba(0,0,0,.45);padding:8px 10px;max-width:calc(100vw - 24px)}
+.bulk[hidden]{display:none}
+.bulk b{font-size:13px;margin:0 6px 0 4px;white-space:nowrap}
+.bulk select{width:auto!important;min-width:0!important;max-width:128px!important;flex:0 0 auto!important;height:32px!important;padding:0 26px 0 10px!important;font-size:13px!important}
+@media(min-width:761px){.bulk{flex-wrap:nowrap}}
+.bulk .btn{white-space:nowrap}
+@media(max-width:760px){.bulk{left:8px;right:8px;bottom:8px;transform:none;max-width:none;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ .bulk[hidden]{display:none}.bulk b{align-self:center}.bulk select{max-width:none!important;width:100%!important}}
+.bulk select:disabled,.bulk button:disabled{opacity:.45;cursor:not-allowed}
+@media print{.bulk{display:none!important}}
 </style>
 </head>
 <body>
@@ -726,6 +744,7 @@ body.solo #det{box-shadow:0 1px 3px rgba(0,0,0,.12)}
       <span class="brk"></span>
       <div class="seg vsw" id="vsw" role="group" aria-label="Board view"><button data-view="status">By status</button><button data-view="priority">By priority</button></div>
       <select id="pf" aria-label="Filter by priority" style="width:auto"><option value="">All priorities</option><option value="high">High only</option><option value="medium">Medium only</option><option value="low">Low only</option></select>
+      <button class="btn ghost" id="selBtn" title="Select several tasks to change or delete them together">☑ Select</button>
       <button class="btn ghost" id="pdfBtn" title="Download a PDF report">⤓ PDF</button>
       <button class="btn ghost" id="trBtn" title="Deleted tasks">🗑 <span id="trN">0</span></button>
       <button class="btn ghost" id="impBtn" title="Import tasks from Google Docs, Sheets, Excel or a CSV file">⤒ Import</button>
@@ -814,6 +833,11 @@ body.solo #det{box-shadow:0 1px 3px rgba(0,0,0,.12)}
 </main>
 <div id="report"></div>
 <div id="toasts" aria-live="polite"></div>
+<div class="bulk" id="bulk" hidden><b id="bN">0 selected</b><button class="btn sm" id="bAll">Select all</button>
+  <select id="bSt" aria-label="Change status"><option value="">Status…</option><option value="todo">To do</option><option value="done">Done</option><option value="done-na">Done (open items N/A)</option></select>
+  <select id="bPr" aria-label="Change priority"><option value="">Priority…</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select>
+  <select id="bPd" aria-label="Move to product"></select><select id="bOw" aria-label="Assign to"></select>
+  <button class="btn sm del" id="bDel">Delete</button><button class="btn sm" id="bX" title="Exit selection (Esc)">✕</button></div>
 <div id="notesLayer"></div>
 <div class="npop" id="nPop" hidden></div>
 
@@ -998,7 +1022,7 @@ function renderList(){
 }
 function miniCard(t){
   const pc=pendingCount(t),n=t.checks.length,over=isOver(t),pri=t.priority||'medium',done=isDone(t);
-  return `<button class="kc pri-b-${done?'done':pri}${done&&VIEW==='priority'?' isdone':''}" data-id="${t.id}" type="button">
+  return `<button class="kc pri-b-${done?'done':pri}${done&&VIEW==='priority'?' isdone':''}${SEL.has(t.id)?' sel':''}" data-id="${t.id}" type="button">
     <div class="kt">${t.ticket?`<span class="key">${esc(t.ticket)}</span>`:'<span class="key nk">No ticket</span>'}${!done?`<span class="pri pri-${pri}">${pri}</span>`:''}</div>
     <div class="kh">${esc(t.title)}</div>${t.waitOn&&!done?`<div class="kwait ${daysSince(t.waitSince)>=3?'long':''}">⏳ Waiting on ${esc(t.waitOn)} · ${daysSince(t.waitSince)===0?'today':daysSince(t.waitSince)+'d'}</div>`:''}${(t.comments||[]).length?`<div class="klast">“${esc(t.comments[t.comments.length-1].text)}”</div>`:''}
     ${n?`<div class="kp"><div class="pt"><i style="width:${Math.round((n-pc)/n*100)}%"></i></div><span>${n-pc}/${n}</span></div>`:''}
@@ -1086,7 +1110,7 @@ function endDrag(){if(!drag)return;const {card,g,from,over}=drag;g.remove();card
   if(over&&over!==from)dropTo(card.dataset.id,from,over);}
 let press=null;
 $('list').addEventListener('pointerdown',e=>{
-  const card=e.target.closest('.kc');if(!card||e.button>0)return;
+  const card=e.target.closest('.kc');if(!card||e.button>0||SELMODE)return;
   press={card,x:e.clientX,y:e.clientY,id:e.pointerId,touch:e.pointerType!=='mouse',timer:null};
   if(press.touch)press.timer=setTimeout(()=>{if(press){startDrag(card,press.x,press.y);}},380);
 });
@@ -1100,7 +1124,7 @@ window.addEventListener('pointerup',()=>{if(press){clearTimeout(press.timer);pre
 window.addEventListener('pointercancel',()=>{if(press){clearTimeout(press.timer);press=null;}if(drag){drag.over=null;endDrag();}});
 document.addEventListener('touchmove',e=>{if(drag)e.preventDefault();},{passive:false});
 document.addEventListener('contextmenu',e=>{if(drag||(press&&press.touch))e.preventDefault();});
-$('list').addEventListener('click',e=>{if(suppressClick)return;const k=e.target.closest('.kc');if(!k)return;if(e.ctrlKey||e.metaKey||e.shiftKey){openTab(k.dataset.id);return;}openDet(k.dataset.id);});
+$('list').addEventListener('click',e=>{if(suppressClick)return;const k=e.target.closest('.kc');if(!k)return;if(SELMODE){toggleSel(k);return;}if(e.ctrlKey||e.metaKey||e.shiftKey){openTab(k.dataset.id);return;}openDet(k.dataset.id);});
 $('list').addEventListener('mousedown',e=>{if(e.button===1&&e.target.closest('.kc'))e.preventDefault();});
 $('list').addEventListener('auxclick',e=>{const k=e.target.closest('.kc');if(k&&e.button===1){e.preventDefault();openTab(k.dataset.id);}});
 
@@ -1453,13 +1477,13 @@ function memberText(n){const st=memberStats(n),pn=PROD&&S.products.find(p=>p.id=
 
 /* ================= delete / trash ================= */
 let delT=null;const DELR=['Duplicate','Not needed anymore','Created by mistake','Moved to another system','Cancelled by client'];
-function openDel(t){delT=t;$('delName').innerHTML='<b>'+esc(t.title)+'</b>'+(t.ticket?' · '+esc(t.ticket):'');$('delWhy').value='';
+function openDel(t){delT=t;$('delName').innerHTML=Array.isArray(t)?'<b>'+t.length+' tasks</b>: '+t.slice(0,6).map(x=>esc(x.title)).join(', ')+(t.length>6?' …':''):'<b>'+esc(t.title)+'</b>'+(t.ticket?' · '+esc(t.ticket):'');$('delWhy').value='';
   $('delQuick').innerHTML=DELR.map(r=>`<button type="button" class="chip" data-r="${r}">${r}</button>`).join('');
   $('delQuick').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{$('delWhy').value=b.dataset.r;$('delWhy').focus();});
   $('delD').showModal();setTimeout(()=>$('delWhy').focus(),50);}
 $('delGo').onclick=()=>{const why=$('delWhy').value.trim();if(!why){$('delWhy').focus();$('delWhy').classList.add('need');setTimeout(()=>$('delWhy').classList.remove('need'),1200);return;}
-  const t=delT;if(!t)return;S.tasks=S.tasks.filter(x=>x!==t);(t.log=t.log||[]).push({at:nowIso(),text:'Deleted: '+why});
-  S.trash.push({task:t,at:nowIso(),reason:why});hist('Deleted',t,why);save();$('delD').close();if($('det').open)$('det').close();renderList();};
+  if(!delT)return;const L=Array.isArray(delT)?delT:[delT];L.forEach(t=>{S.tasks=S.tasks.filter(x=>x!==t);(t.log=t.log||[]).push({at:nowIso(),text:'Deleted: '+why});
+  S.trash.push({task:t,at:nowIso(),reason:why});hist('Deleted',t,why);});if(Array.isArray(delT))endSel();delT=null;save();$('delD').close();if($('det').open)$('det').close();renderList();};
 function renderTrash(){
   $('trN').textContent=S.trash.length;$('trBtn').classList.toggle('hastr',S.trash.length>0);
   if(!$('trD').open)return;
@@ -1586,6 +1610,37 @@ addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;let d;try{d=JS
   renderList();$('notesLayer').innerHTML='';renderNotes();
   const on=document.querySelector('.tabs button.on');if(on&&on.dataset.v!=='tasks')on.click();
   if(detId){const t=S.tasks.find(x=>x.id===detId);if(t)renderDet(t);else $('det').close();}});
+
+/* ===== multi-select ===== */
+let SELMODE=false;const SEL=new Set();
+function selTasks(){return S.tasks.filter(t=>SEL.has(t.id));}
+function bulkUI(){const n=SEL.size;$('bN').textContent=n+' selected';
+  $('bPd').innerHTML='<option value="">Product…</option><option value="__none">No product</option>'+S.products.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+  const ppl=[...new Set([...S.team.map(m=>m.name),...S.tasks.flatMap(ownersOf)].filter(Boolean))];
+  $('bOw').innerHTML='<option value="">Assign…</option>'+ppl.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('')+'<option value="__new">+ New person…</option><option value="__clear">Remove all assignees</option>';
+  ['bSt','bPr','bPd','bOw','bDel'].forEach(i=>$(i).disabled=!n);}
+function startSel(){SELMODE=true;SEL.clear();document.body.classList.add('selmode');$('selBtn').classList.add('on');$('bulk').hidden=false;bulkUI();renderList();}
+function endSel(){SELMODE=false;SEL.clear();document.body.classList.remove('selmode');$('selBtn').classList.remove('on');$('bulk').hidden=true;renderList();}
+function toggleSel(k){const id=k.dataset.id;SEL.has(id)?SEL.delete(id):SEL.add(id);k.classList.toggle('sel',SEL.has(id));bulkUI();}
+$('selBtn').onclick=()=>SELMODE?endSel():startSel();
+$('bX').onclick=endSel;
+$('bAll').onclick=()=>{const ids=[...$('list').querySelectorAll('.kc')].map(k=>k.dataset.id);const all=ids.every(i=>SEL.has(i));ids.forEach(i=>all?SEL.delete(i):SEL.add(i));renderList();bulkUI();};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&SELMODE&&!document.querySelector('dialog[open]'))endSel();});
+function bulkDone(msg){save();renderList();bulkUI();const m=document.createElement('div');m.className='solomsg';m.textContent='✓ '+msg;document.body.appendChild(m);setTimeout(()=>m.remove(),1800);}
+$('bSt').onchange=()=>{const v=$('bSt').value;$('bSt').value='';const L=selTasks();if(!v||!L.length)return;
+  if(v==='todo'){const hc=L.filter(t=>t.checks.some(c=>c.s!=='pending')).length;if(hc&&!confirm(hc+' of these tasks have checklist items done. Set every item back to To do?'))return;
+    L.forEach(t=>{const was=isDone(t);withMoveLog(t,()=>{t.manualDone=false;t.checks.forEach(c=>c.s='pending');});setDoneAt(t,was);});bulkDone(L.length+' task'+(L.length>1?'s':'')+' moved to To do');}
+  else{const na=v==='done-na';L.forEach(t=>{const was=isDone(t);if(was)return;withMoveLog(t,()=>{if(t.checks.length)t.checks.forEach(c=>{if(c.s==='pending')c.s=na?'na':'done';});else t.manualDone=true;});setDoneAt(t,was);});bulkDone(L.length+' task'+(L.length>1?'s':'')+' marked Done');}};
+$('bPr').onchange=()=>{const v=$('bPr').value;$('bPr').value='';if(!v)return;const L=selTasks();
+  L.forEach(t=>{const o=t.priority||'medium';if(o===v)return;t.priority=v;logEv(t,'Priority: '+o[0].toUpperCase()+o.slice(1)+' → '+v[0].toUpperCase()+v.slice(1));});bulkDone('Priority changed for '+L.length);};
+$('bPd').onchange=()=>{let v=$('bPd').value;$('bPd').value='';if(!v)return;if(v==='__none')v='';const L=selTasks();
+  L.forEach(t=>{if((t.product||'')===v)return;const old=prodOf(t)?.name||'No product';t.product=v;logEv(t,'Moved to product: '+(prodOf(t)?.name||'No product')+' (was '+old+')');});
+  bulkDone(L.length+' task'+(L.length>1?'s':'')+' moved to '+(S.products.find(p=>p.id===v)?.name||'No product'));};
+$('bOw').onchange=()=>{let v=$('bOw').value;$('bOw').value='';if(!v)return;const L=selTasks();
+  if(v==='__clear'){if(!confirm('Remove all assignees from '+L.length+' tasks?'))return;L.forEach(t=>{ownersOf(t).forEach(o=>logEv(t,'Unassigned '+o));t.owner='';});bulkDone('Assignees removed');return;}
+  if(v==='__new'){v=(prompt('Name of the person')||'').trim();if(!v)return;if(!S.team.some(m=>m.name.toLowerCase()===v.toLowerCase()))S.team.push({id:uid(),name:v,role:'',color:PCOL[S.team.length%PCOL.length]});}
+  L.forEach(t=>{if(hasOwner(t,v))return;t.owner=[...ownersOf(t),v].join(', ');logEv(t,'Assigned to '+v);});bulkDone(L.length+' task'+(L.length>1?'s':'')+' assigned to '+v);};
+$('bDel').onclick=()=>{const L=selTasks();if(L.length)openDel(L);};
 
 function loadDemo(){
   if(S.tasks.some(t=>t.demo)){alert('Sample tasks are already added.');return;}
