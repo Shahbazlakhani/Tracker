@@ -717,6 +717,15 @@ body.selmode .list{padding-bottom:80px}
  .bulk[hidden]{display:none}.bulk b{align-self:center}.bulk select{max-width:none!important;width:100%!important}}
 .bulk select:disabled,.bulk button:disabled{opacity:.45;cursor:not-allowed}
 @media print{.bulk{display:none!important}}
+
+.drv{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 14px}
+.drv h4{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px}
+.drv .dl{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+.drv .row.nowrap{flex-wrap:nowrap;align-items:center;gap:8px}
+.drv .row.nowrap input{flex:1;min-width:0}
+.solomsg.bad{background:#C9372C}
+.drv [hidden],#bkDl[hidden]{display:none!important}
+@media(max-width:760px){.drv .row.nowrap{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -822,6 +831,15 @@ body.selmode .list{padding-bottom:80px}
       <h3>Backup</h3>
       <p style="margin:0 0 12px;color:var(--muted);font-size:14px">Your data is saved in this browser only. Download a backup from time to time, and use it to move your data to another computer or browser.</p>
       <p class="okline" id="lastBk"></p>
+      <div class="drv">
+        <h4><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.7 3.5h8.6l5.2 9-4.3 7.5H6.8l-4.3-7.5z"/><path d="M7.7 3.5l4.3 7.5M16.3 3.5 8 18M2.5 12.5h19"/></svg>Google Drive backup</h4>
+        <label class="dl" for="drvUrl">1. Drive folder link</label>
+        <div class="row nowrap"><input type="url" id="drvUrl" placeholder="https://drive.google.com/drive/folders/…"><button class="btn" id="drvSave">Save</button><a class="btn ghost" id="drvOpen" target="_blank" rel="noopener" hidden>Open ↗</a></div>
+        <label class="dl" id="drvPickL">2. Save straight into Drive (needs Google Drive for desktop)</label>
+        <div class="row nowrap" id="drvPickRow"><button class="btn" id="drvPick">Choose Drive folder on this computer</button><span class="hint" id="drvName" style="margin:0"></span><button class="btn sm ghost" id="drvForget" hidden>Remove</button></div>
+        <p class="hint" id="drvHelp" style="margin:6px 0 0">If Google Drive for desktop is installed, pick the same folder inside <b>My Drive</b> (for example <b>G:\My Drive\Work Tracker Backups</b>). Each backup is saved there and goes up to Drive by itself. Without it, the backup downloads and your Drive folder opens so you can drop the file in.</p>
+        <div class="row" style="margin-top:10px"><button class="btn p" id="drvNow">Back up to Drive now</button></div>
+      </div>
       <div class="row"><button class="btn" id="exp">Download backup</button><label class="btn" style="margin:0;color:var(--ink)">Restore backup<input type="file" id="imp" accept=".json" hidden></label></div>
     </div>
     <div class="panel">
@@ -843,7 +861,7 @@ body.selmode .list{padding-bottom:80px}
 
 <dialog id="bk">
   <div class="db"><div class="big">⤓</div><h3>Daily backup</h3><p id="bkMsg">Save today's copy of your tasks to your computer. It takes one click.</p></div>
-  <div class="df"><button type="button" class="btn" id="bkSkip">Skip today</button><button type="button" class="btn p" id="bkGo">Download backup</button></div>
+  <div class="df"><button type="button" class="btn" id="bkSkip">Skip today</button><button type="button" class="btn" id="bkDl" hidden>Download only</button><button type="button" class="btn p" id="bkGo">Download backup</button></div>
 </dialog>
 <dialog id="imx">
   <div class="dh"><h2>Import tasks</h2><button type="button" onclick="this.closest('dialog').close()" aria-label="Close">×</button></div>
@@ -1256,12 +1274,45 @@ function renderBackupInfo(){
 /* daily snapshot (first open of the day) */
 (function(){const sn=rd(SK,[]);if(S.tasks.length&&!sn.some(x=>x.date===today())){sn.push({date:today(),data:S});while(sn.length>7)sn.shift();wr(SK,sn);}})();
 /* daily popup */
-$('bkGo').onclick=()=>{downloadBackup();$('bk').close();};
+/* ---- Google Drive backup ---- */
+const IDB={db:null,open(){return new Promise((res,rej)=>{if(this.db)return res(this.db);const r=indexedDB.open('workTracker',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(this.db=r.result);r.onerror=()=>rej(r.error);});},
+  async get(k){const d=await this.open();return new Promise(res=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null);});},
+  async set(k,v){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error);});},
+  async del(k){const d=await this.open();return new Promise(res=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=res;t.onerror=res;});}};
+let DRV=null;const canPick=typeof window.showDirectoryPicker==='function';
+const isDriveUrl=u=>/^https:\/\/(drive|docs)\.google\.com\//i.test(u||'');
+function drvNote(msg,bad){const m=document.createElement('div');m.className='solomsg'+(bad?' bad':'');m.textContent=msg;document.body.appendChild(m);setTimeout(()=>m.remove(),bad?4200:2600);}
+function renderDrv(){$('drvUrl').value=M.driveUrl||'';const o=$('drvOpen');o.hidden=!isDriveUrl(M.driveUrl);if(!o.hidden)o.href=M.driveUrl;
+  $('drvPickL').hidden=$('drvPickRow').hidden=!canPick;
+  $('drvName').innerHTML=DRV?'Saving to: <b>'+esc(DRV.name)+'</b>'+(M.lastDrive?' · last saved '+esc(M.lastDrive):''):'';$('drvForget').hidden=!DRV;$('drvPick').textContent=DRV?'Change folder':'Choose Drive folder on this computer';
+  const on=!!DRV||isDriveUrl(M.driveUrl);$('bkGo').textContent=on?'Back up to Drive':'Download backup';$('bkDl').hidden=!on;}
+async function backupToDrive(){
+  const name='work-tracker-backup-'+today()+'.json',body=JSON.stringify(S,null,2);
+  if(DRV){try{
+      let p=await DRV.queryPermission({mode:'readwrite'});if(p!=='granted')p=await DRV.requestPermission({mode:'readwrite'});
+      if(p!=='granted')throw new Error('Permission was not given');
+      const fh=await DRV.getFileHandle(name,{create:true}),w=await fh.createWritable();await w.write(body);await w.close();
+      M.lastBackup=today();M.lastPrompt=today();M.lastDrive=nowIso().slice(0,16).replace('T',' ');wr(MK,M);renderBackupInfo();renderDrv();
+      drvNote('✓ Backup saved to Drive folder “'+DRV.name+'”');return true;
+    }catch(e){drvNote('Could not save into the Drive folder ('+(e&&e.message||e)+'). Downloading instead.',true);}}
+  downloadBackup();
+  if(isDriveUrl(M.driveUrl)){window.open(M.driveUrl,'_blank','noopener');drvNote('Backup downloaded. Drag the file into the Drive tab that just opened.');}
+  else drvNote('Backup downloaded. Add your Drive folder in Settings to send it there.');
+  return false;}
+$('drvSave').onclick=()=>{const v=$('drvUrl').value.trim();if(v&&!isDriveUrl(v)){alert('Please paste a Google Drive folder link (it starts with https://drive.google.com/).');return;}M.driveUrl=v;wr(MK,M);renderDrv();drvNote(v?'✓ Drive folder link saved':'Drive link removed');};
+$('drvUrl').onkeydown=e=>{if(e.key==='Enter')$('drvSave').click();};
+$('drvPick').onclick=async()=>{try{const h=await window.showDirectoryPicker({id:'wtBackup',mode:'readwrite',startIn:'documents'});DRV=h;try{await IDB.set('driveDir',h);}catch(e){}renderDrv();drvNote('✓ Backups will be saved in “'+h.name+'”');}catch(e){if(e&&e.name!=='AbortError')alert('Could not use that folder: '+e.message);}};
+$('drvForget').onclick=async()=>{DRV=null;try{await IDB.del('driveDir');}catch(e){}renderDrv();};
+$('drvNow').onclick=()=>backupToDrive();
+if(canPick)IDB.get('driveDir').then(h=>{if(h&&h.queryPermission){DRV=h;renderDrv();}}).catch(()=>{});
+renderDrv();
+$('bkGo').onclick=()=>{$('bk').close();if(DRV||isDriveUrl(M.driveUrl))backupToDrive();else downloadBackup();};
+$('bkDl').onclick=()=>{downloadBackup();$('bk').close();};
 $('bkSkip').onclick=()=>{M.lastPrompt=today();wr(MK,M);$('bk').close();};
 $('bk').addEventListener('cancel',()=>{M.lastPrompt=today();wr(MK,M);});
 if(S.tasks.length&&M.lastPrompt!==today()&&M.lastBackup!==today()){
   const d=M.lastBackup?Math.round((new Date(today())-new Date(M.lastBackup))/864e5):null;
-  $('bkMsg').textContent=(d===null?'You have not downloaded a backup yet. ':d>1?'Your last backup was '+d+' days ago. ':'')+'Save today\'s copy of your '+S.tasks.length+(S.tasks.length===1?' task':' tasks')+' to your computer in one click.';
+  $('bkMsg').textContent=(d===null?'You have not downloaded a backup yet. ':d>1?'Your last backup was '+d+' days ago. ':'')+'Save today\'s copy of your '+S.tasks.length+(S.tasks.length===1?' task':' tasks')+((M.driveUrl||M.lastDrive)?' to your Google Drive folder in one click.':' to your computer in one click.');
   setTimeout(()=>{if(document.body.classList.contains('solo'))return;try{$('bk').showModal();}catch(e){}},400);
 }
 $('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||!Array.isArray(d.tasks)||!Array.isArray(d.types))throw 0;
