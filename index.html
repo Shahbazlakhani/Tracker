@@ -691,6 +691,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
  .npop{right:8px;left:8px;width:auto}}
 @media print{#notesLayer,.npop{display:none!important}}
 @media(max-width:760px){.top{min-width:0}.hdr-r{min-width:0;flex:1;justify-content:flex-end}.hdr-r .tabs{min-width:0;max-width:none!important;flex:0 1 auto}.nbtn{flex:none;height:32px}}
+
+/* single-task tab */
+body.solo>header,body.solo>main,body.solo #notesLayer,body.solo .npop,body.solo #remBar{display:none!important}
+body.solo{min-height:100vh;background:var(--bg)}
+body.solo #det::backdrop{background:var(--bg)}
+body.solo [data-a=newtab]{display:none}
+body.solo #det{box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.solomsg{position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:100;background:#1F845A;color:#fff;font-weight:700;padding:10px 18px;border-radius:8px;box-shadow:0 10px 26px -8px rgba(0,0,0,.4)}
 </style>
 </head>
 <body>
@@ -1004,13 +1012,15 @@ function fullCard(t){
       <div class="thead"><div><h3 class="ttl"><span>${esc(t.title)}</span><button type="button" class="rn" data-a="rename" title="Change heading" aria-label="Change heading">✎</button></h3>
         <div class="meta">${tk}${t.owner?`<span>👤 ${esc(t.owner)}</span>`:''}${prodOf(t)?`<span class="ptag" style="--pc:${esc(prodOf(t).color)}"><i></i>${esc(prodOf(t).name)}</span>`:''}${t.project?`<span>▣ ${esc(t.project)}</span>`:''}${t.waitOn&&!done?`<span class="kwait ${daysSince(t.waitSince)>=3?'long':''}">⏳ Waiting on ${esc(t.waitOn)} since ${esc(t.waitSince||'')} <button class="lnk" data-a="unwait">Clear</button></span>`:''}${t.due?`<span>◷ Due ${esc(t.due)}</span>`:''}${done&&t.doneAt?`<span>✓ Completed ${esc(t.doneAt)}</span>`:''}</div></div>
         <div class="row">${!done?`<span class="pri pri-${pri}">${pri}</span>`:''}${over?'<span class="badge b-over">Overdue</span>':''}<span class="badge ${done?'b-done':'b-pend'}">${done?'Completed':(t.checks.length?pc+' pending':'Pending')}</span>
-        <div class="tact">${!t.checks.length?`<button class="btn sm ${t.manualDone?'':'p'}" data-a="toggle">${t.manualDone?'↺ Reopen':'✓ Mark completed'}</button>`:''}<button class="btn sm" data-a="edit">Edit</button><button class="btn sm del" data-a="del">Delete</button></div></div></div>
+        <div class="tact">${!t.checks.length?`<button class="btn sm ${t.manualDone?'':'p'}" data-a="toggle">${t.manualDone?'↺ Reopen':'✓ Mark completed'}</button>`:''}<button class="btn sm" data-a="newtab" title="Open this task in a new browser tab">↗ New tab</button><button class="btn sm" data-a="edit">Edit</button><button class="btn sm del" data-a="del">Delete</button></div></div></div>
       ${t.checks.length?`<div class="prog"><div class="pt"><i style="width:${Math.round((t.checks.length-pc)/t.checks.length*100)}%"></i></div><b>${t.checks.length-pc} of ${t.checks.length} done</b></div><div class="checks">${t.checks.map((c,i)=>`<div class="ck s-${c.s}"><span class="nm">${esc(c.n)}</span><div class="seg">${['pending','done','na'].map(s=>`<button data-a="ck" data-i="${i}" data-s="${s}" class="${c.s===s?'on-'+s:''}">${s==='pending'?'To do':s==='done'?'Done':'N/A'}</button>`).join('')}</div></div>`).join('')}</div>`
         :''}
       
       ${t.notes?`<div class="notes">${esc(t.notes)}</div>`:''}
     </article>`;}
 let detId=null;
+const taskUrl=id=>location.href.split('#')[0]+'#task='+encodeURIComponent(id);
+function openTab(id){window.open(taskUrl(id),'_blank');}
 function openDet(id){detId=id;const t=S.tasks.find(x=>x.id===id);if(!t)return;renderDet(t);if(!$('det').open)$('det').showModal();}
 let tlMode='all';
 function renderDet(t){
@@ -1090,9 +1100,11 @@ window.addEventListener('pointerup',()=>{if(press){clearTimeout(press.timer);pre
 window.addEventListener('pointercancel',()=>{if(press){clearTimeout(press.timer);press=null;}if(drag){drag.over=null;endDrag();}});
 document.addEventListener('touchmove',e=>{if(drag)e.preventDefault();},{passive:false});
 document.addEventListener('contextmenu',e=>{if(drag||(press&&press.touch))e.preventDefault();});
-$('list').addEventListener('click',e=>{if(suppressClick)return;const k=e.target.closest('.kc');if(k)openDet(k.dataset.id);});
+$('list').addEventListener('click',e=>{if(suppressClick)return;const k=e.target.closest('.kc');if(!k)return;if(e.ctrlKey||e.metaKey||e.shiftKey){openTab(k.dataset.id);return;}openDet(k.dataset.id);});
+$('list').addEventListener('mousedown',e=>{if(e.button===1&&e.target.closest('.kc'))e.preventDefault();});
+$('list').addEventListener('auxclick',e=>{const k=e.target.closest('.kc');if(k&&e.button===1){e.preventDefault();openTab(k.dataset.id);}});
 
-function setDoneAt(t,was){const now=isDone(t);if(now&&!was)t.doneAt=today();if(!now)t.doneAt='';}
+function setDoneAt(t,was){const now=isDone(t);if(now&&!was){t.doneAt=today();soloDone(t);}if(!now)t.doneAt='';}
 function dropTo(id,from,to){
   const t=S.tasks.find(x=>x.id===id);if(!t)return;
   if(VIEW==='priority'){const old=t.priority||'medium';if(old===to)return;t.priority=to;logEv(t,'Priority: '+old[0].toUpperCase()+old.slice(1)+' → '+to[0].toUpperCase()+to.slice(1));save();renderList();return;}const was=isDone(t),pend=t.checks.filter(c=>c.s==='pending');
@@ -1111,7 +1123,7 @@ function askMove(t,title,msg,acts,was){
   $('mv').showModal();
 }
 $('detX').onclick=()=>$('det').close();
-$('det').addEventListener('close',()=>{detId=null;});
+$('det').addEventListener('close',()=>{detId=null;soloCheck();});
 $('det').addEventListener('click',e=>{if(e.target===$('det'))$('det').close();});
 $('detBody').onclick=e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;
@@ -1120,6 +1132,7 @@ $('detBody').onclick=e=>{
   if(b.dataset.a==='ck'){const c=t.checks[+b.dataset.i];if(c.s===b.dataset.s)return;withMoveLog(t,()=>{logEv(t,c.n+': '+SL[c.s]+' → '+SL[b.dataset.s]);c.s=b.dataset.s;});}
   else if(b.dataset.a==='unwait'){logEv(t,'No longer waiting on '+t.waitOn+' (after '+daysSince(t.waitSince)+' days)');t.waitOn='';t.waitSince='';}
   else if(b.dataset.a==='toggle'){withMoveLog(t,()=>{t.manualDone=!t.manualDone;});}
+  else if(b.dataset.a==='newtab'){openTab(t.id);return;}
   else if(b.dataset.a==='edit'){$('det').close();openForm(t);return;}
   else if(b.dataset.a==='del'){openDel(t);return;}
   else if(b.dataset.a==='rename'){const h=b.closest('h3');const inp=document.createElement('input');inp.type='text';inp.className='rnin';inp.value=t.title;h.replaceWith(inp);inp.focus();inp.select();
@@ -1127,7 +1140,7 @@ $('detBody').onclick=e=>{
     inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();fin(true);}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();fin(false);}};inp.onblur=()=>fin(true);return;}
   const now=isDone(t);
   if(now&&!was)t.doneAt=today(); if(!now)t.doneAt='';
-  save();renderList();
+  save();renderList();if(now&&!was)soloDone(t);
 };
 
 /* form */
@@ -1225,7 +1238,7 @@ $('bk').addEventListener('cancel',()=>{M.lastPrompt=today();wr(MK,M);});
 if(S.tasks.length&&M.lastPrompt!==today()&&M.lastBackup!==today()){
   const d=M.lastBackup?Math.round((new Date(today())-new Date(M.lastBackup))/864e5):null;
   $('bkMsg').textContent=(d===null?'You have not downloaded a backup yet. ':d>1?'Your last backup was '+d+' days ago. ':'')+'Save today\'s copy of your '+S.tasks.length+(S.tasks.length===1?' task':' tasks')+' to your computer in one click.';
-  setTimeout(()=>{try{$('bk').showModal();}catch(e){}},400);
+  setTimeout(()=>{if(document.body.classList.contains('solo'))return;try{$('bk').showModal();}catch(e){}},400);
 }
 $('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||!Array.isArray(d.tasks)||!Array.isArray(d.types))throw 0;
   if(!confirm('Replace your current tasks with this backup ('+d.tasks.length+' tasks)?'))return;S=d;norm();save();renderTypes();renderList();alert('Backup restored.');}catch(x){alert('This is not a valid backup file.');}};r.readAsText(f);e.target.value='';};
@@ -1322,7 +1335,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkRemin
 /* ================= import ================= */
 const IMF=[['ignore','— Ignore —'],['title','Task'],['product','Product / system'],['owner','Owner / person'],['comment','Status / action (as comment)'],['notes','Notes'],['ticket','Ticket number'],['ticketUrl','Ticket link'],['due','Due date'],['priority','Priority'],['waitOn','Waiting on']];
 let IM={rows:[],head:false,map:[],pmap:{}};
-const clean=x=>String(x??'').replace(/ /g,' ').replace(/[ \t]*\n[ \t]*/g,' ').replace(/\s{2,}/g,' ').trim();
+const clean=x=>String(x??'').replace(/ /g,' ').replace(/[ \t]*\n[ \t]*/g,' ').replace(/\s{2,}/g,' ').trim();
 function parseHTMLTable(html){const doc=new DOMParser().parseFromString(html,'text/html');const tbs=[...doc.querySelectorAll('table')];if(!tbs.length)return null;
   let rows=[];tbs.forEach(tb=>{[...tb.querySelectorAll('tr')].forEach(tr=>{const cells=[...tr.children].filter(c=>/^(TD|TH)$/.test(c.tagName)).map(c=>clean(c.innerText||c.textContent));if(cells.some(Boolean))rows.push(cells);});});return rows;}
 function parseDelimited(txt){txt=txt.replace(/\r\n?/g,'\n');const first=txt.split('\n')[0]||'';const d=first.includes('\t')?'\t':(first.split(';').length>first.split(',').length?';':',');
@@ -1543,9 +1556,36 @@ function renderNPop(){
 }
 $('nBtn').onclick=e=>{e.stopPropagation();if(!S.notes.length){newNote();return;}const p=$('nPop');p.hidden=!p.hidden;if(!p.hidden)renderNPop();};
 document.addEventListener('click',e=>{if(!$('nPop').hidden&&!e.target.closest('#nPop,#nBtn'))$('nPop').hidden=true;});
-addEventListener('keydown',e=>{if(e.altKey&&(e.key==='n'||e.key==='N')){e.preventDefault();newNote();}});
+addEventListener('keydown',e=>{if(e.altKey&&(e.key==='n'||e.key==='N')&&!SOLO){e.preventDefault();newNote();}});
 addEventListener('resize',()=>renderNotes());
 renderNotes();
+/* single-task tab: opened with #task=ID shows only that task; closing or finishing it goes back */
+let SOLO=null,soloLeaving=false;
+const SUBD=['dlg','delD','mv'];
+function soloCheck(){if(!SOLO||soloLeaving)return;setTimeout(()=>{if(!SOLO||soloLeaving||$('det').open)return;
+  if(SUBD.some(i=>$(i)&&$(i).open))return;leaveSolo();},0);}
+SUBD.forEach(i=>$(i)&&$(i).addEventListener('close',()=>setTimeout(()=>{if(!SOLO||soloLeaving||$('det').open||SUBD.some(j=>$(j).open))return;
+  if(S.tasks.some(x=>x.id===SOLO))openDet(SOLO);else leaveSolo();},0)));
+function soloDone(t){if(!SOLO||t.id!==SOLO||soloLeaving)return;soloLeaving=true;
+  const m=document.createElement('div');m.className='solomsg';m.textContent='✓ Task completed. Going back…';document.body.appendChild(m);setTimeout(leaveSolo,1100);}
+function leaveSolo(){soloLeaving=true;
+  try{if(window.opener&&!window.opener.closed){window.opener.focus();}}catch(e){}
+  try{window.close();}catch(e){}
+  setTimeout(()=>{ /* tab could not close itself (link pasted by hand): show the full tracker instead */
+    if(history.length>1){history.back();setTimeout(exitSolo,300);}else exitSolo();},250);}
+function exitSolo(){if(!SOLO)return;SOLO=null;soloLeaving=false;document.body.classList.remove('solo');document.querySelectorAll('.solomsg').forEach(x=>x.remove());
+  try{history.replaceState(null,'',location.href.split('#')[0]);}catch(e){}document.title=baseTitle;if($('det').open)$('det').close();renderList();renderNotes();}
+function fromHash(){const m=location.hash.match(/^#task=([^&]+)/);if(!m)return;const id=decodeURIComponent(m[1]);const t=S.tasks.find(x=>x.id===id);
+  if(!t){alert('This task was not found. It may have been deleted.');try{history.replaceState(null,'',location.href.split('#')[0]);}catch(_){}return;}
+  SOLO=id;soloLeaving=false;document.body.classList.add('solo');document.title=(t.ticket?t.ticket+' · ':'')+t.title;
+  if($('bk')&&$('bk').open)$('bk').close();openDet(id);}
+addEventListener('hashchange',fromHash);fromHash();
+/* keep several open tabs in step */
+addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;let d;try{d=JSON.parse(e.newValue);}catch(_){return}if(!d||!Array.isArray(d.tasks))return;
+  S=d;norm();if(typeof editing!=='undefined'&&editing)editing=S.tasks.find(x=>x.id===editing.id)||editing;
+  renderList();$('notesLayer').innerHTML='';renderNotes();
+  const on=document.querySelector('.tabs button.on');if(on&&on.dataset.v!=='tasks')on.click();
+  if(detId){const t=S.tasks.find(x=>x.id===detId);if(t)renderDet(t);else $('det').close();}});
 
 function loadDemo(){
   if(S.tasks.some(t=>t.demo)){alert('Sample tasks are already added.');return;}
