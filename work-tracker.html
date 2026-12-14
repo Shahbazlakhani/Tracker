@@ -557,6 +557,90 @@ input[type=datetime-local]{border:1px solid var(--line);background:var(--field,#
 .achip button:hover{color:var(--red)}
 .dtools #dOwn{max-width:120px!important}
 #det .db{overflow-x:hidden}
+
+/* ================= NEUTRAL THEME (Jira-like, follows system) ================= */
+:root{--bg:#F7F8F9;--card:#FFFFFF;--surface:#FFFFFF;--surface2:#F7F8F9;--field:#FFFFFF;--colbg:#F1F2F4;--chk:#F1F2F4;--chkb:#E5E7EB;--track:#E5E7EB;
+ --ink:#172B4D;--muted:#626F86;--line:#DCDFE4;--soft:#E9F2FF;--accent:#0C66E4;--accent2:#0055CC;--teal:#0C66E4;--teal-ink:#0C66E4;--deep:#172B4D;
+ --hdr:rgba(255,255,255,.92);--hdrInk:#172B4D;--hdrLine:#DCDFE4;--shadow:0 1px 1px rgba(9,30,66,.13),0 0 1px rgba(9,30,66,.2)}
+@media(prefers-color-scheme:dark){:root{--bg:#1D2125;--card:#22272B;--surface:#22272B;--surface2:#1D2125;--field:#22272B;--colbg:#161A1D;--chk:#2C333A;--chkb:#38414A;--track:#38414A;
+ --ink:#DEE4EA;--muted:#9FADBC;--line:#38414A;--soft:#1C2B41;--accent:#579DFF;--accent2:#85B8FF;--teal:#579DFF;--teal-ink:#579DFF;--deep:#DEE4EA;
+ --hdr:rgba(29,33,37,.92);--hdrInk:#DEE4EA;--hdrLine:#2C333A;--shadow:0 1px 1px rgba(0,0,0,.4),0 0 1px rgba(0,0,0,.6)}}
+body{background:var(--bg)!important}
+.top h1 .logo{background:var(--accent)!important;box-shadow:none!important;color:#fff!important}
+@media(prefers-color-scheme:dark){.top h1 .logo{color:#1D2125!important}}
+.btn.p,.btn.p:hover{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important;box-shadow:none!important;filter:none}
+.btn.p:hover{background:var(--accent2)!important}
+@media(prefers-color-scheme:dark){.btn.p,.btn.p:hover{color:#1D2125!important}}
+.btn,.btn.ghost{box-shadow:none!important}
+.chip.on .n,.ptag i{background:var(--accent)}
+.chip.on .n{color:#fff!important}
+@media(prefers-color-scheme:dark){.chip.on .n{color:#1D2125!important}}
+.pchip.on::after{background:var(--accent)!important}
+.bcol{background:var(--colbg)!important;border-color:transparent!important}
+.kc{box-shadow:var(--shadow)!important;border-color:transparent!important}
+.kc:hover{background:var(--chk)!important;box-shadow:var(--shadow)!important;transform:none!important}
+@media(prefers-color-scheme:dark){.kc{border-color:var(--line)!important}}
+.key{color:var(--accent)!important}
+.kp .pt i,.prog .pt i,.mp .pt i,.cols i{background:var(--accent)!important}
+.stat::after{display:none}
+.stat i{background:var(--chk)!important;color:var(--c)!important}
+.panel,.stat,.empty,.bar,.mem,.hlist,.task,dialog,.dh{box-shadow:var(--shadow)!important;border-color:var(--line)!important}
+.bar{background:var(--surface)!important}
+.task.done{background:var(--surface)!important}
+.ck.s-done{background:var(--chk)!important;border-color:var(--chkb)!important}
+.seg .on-done{background:#DCFFF1!important;color:#216E4E!important}
+.seg .on-pending{background:#FFF7D6!important;color:#7F5F01!important}
+.seg .on-na{background:var(--chk)!important;color:var(--muted)!important}
+@media(prefers-color-scheme:dark){.seg .on-done{background:#1C3329!important;color:#7EE2B8!important}.seg .on-pending{background:#332E1B!important;color:#F5CD47!important}}
+.vsw button.on-done{background:var(--surface)!important;color:var(--ink)!important}
+.achip,.meta .tk,.links a{background:var(--chk)!important;color:var(--ink)!important;border-color:var(--line)!important}
+.links a{color:var(--accent)!important}
+.links a:hover,.hb.click:hover,.old li.click:hover,.ml li:hover{background:var(--soft)!important}
+.cklist label:has(input:checked){background:var(--soft)!important;border-color:var(--accent)!important}
+.bcol.over{background:var(--soft)!important;box-shadow:inset 0 0 0 2px var(--accent)!important}
+.tl li.c::before{background:var(--accent)!important}
+.tlh b,.krem{color:var(--accent)!important}
+.task.done::before{background:#22A06B!important}
+.prodbar{border-color:var(--line)!important}
+.dtools{background:var(--surface2)!important}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent)!important}
+:focus-visible{outline-color:var(--accent)!important}
+.tact{flex-wrap:wrap}
+.ch .seg button.on-done{background:var(--surface)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--line)}
+
+/* ===== buttons & row polish (Jira-like) ===== */
+#det{width:min(880px,96vw)!important}
+.btn,.btn.ghost{border-radius:6px!important;font-weight:500!important;height:34px;padding:0 12px!important;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--chk)!important;border:1px solid transparent!important;color:var(--ink)!important;box-shadow:none!important;transition:background .12s}
+.btn:hover,.btn.ghost:hover{background:var(--chkb)!important;border-color:transparent!important}
+.btn.sm{height:30px!important;padding:0 10px!important;font-size:13px!important}
+.btn.p{background:var(--accent)!important;color:#fff!important;font-weight:600!important;height:34px!important}
+.btn.p.sm{height:30px!important}
+.btn.p:hover{background:var(--accent2)!important}
+@media(prefers-color-scheme:dark){.btn.p{color:#1D2125!important}}
+.btn.del{color:#C9372C!important}
+@media(prefers-color-scheme:dark){.btn.del{color:#FD9891!important}}
+#addBtn,#pdfBtn,#impBtn,#trBtn{height:36px!important}
+#q{height:36px!important}
+/* lozenges */
+.thead .badge,.thead .pri{border-radius:3px!important;padding:2px 6px!important;font-size:11px!important;font-weight:700!important;letter-spacing:.02em;text-transform:uppercase;line-height:16px}
+.thead .pri::before{display:none}
+.thead .pri-high{background:#FFECEB!important;color:#AE2E24!important}.thead .pri-medium{background:#FFF7D6!important;color:#7F5F01!important}.thead .pri-low{background:#E9F2FF!important;color:#0055CC!important}
+.thead .b-pend{background:var(--chk)!important;color:var(--ink)!important}.thead .b-done{background:#DCFFF1!important;color:#216E4E!important}.thead .b-over{background:#C9372C!important;color:#fff!important}
+@media(prefers-color-scheme:dark){.thead .pri-high{background:#42221F!important;color:#FD9891!important}.thead .pri-medium{background:#3D3420!important;color:#F5CD47!important}.thead .pri-low{background:#1C2B41!important;color:#85B8FF!important}.thead .b-done{background:#1C3329!important;color:#7EE2B8!important}}
+.thead .row{gap:6px!important;align-items:center}
+/* tools row: one line */
+.dtools{flex-wrap:nowrap!important;gap:10px!important;padding:8px 10px!important;border-radius:8px!important}
+.dtools .dt{gap:6px;flex:0 0 auto}
+.dtools .dt label{color:var(--muted)!important;display:inline-flex!important;align-items:center}
+.dtools .asg{flex:1 1 auto!important;flex-wrap:nowrap!important;min-width:0;overflow:hidden}
+.dtools .rem{flex:0 0 auto!important;flex-wrap:nowrap!important}
+.dtools select,.dtools input[type=datetime-local]{height:30px!important;border-radius:6px!important;font-size:13px!important}
+.dtools #dProd{max-width:120px!important}.dtools #dOwn{max-width:92px!important}
+.dtools #dRemAt{flex:0 0 168px!important;width:168px!important}.dtools #dRemRep{max-width:104px!important}
+.achip{height:26px;padding:0 4px 0 9px!important;border-radius:4px!important;font-size:12.5px!important;font-weight:500!important}
+.dtools .remset{display:none}
+.rem .remrow{flex-wrap:nowrap!important}
+@media(max-width:820px){.dtools{flex-wrap:wrap!important}.dtools .asg{flex-wrap:wrap!important}}
 </style>
 </head>
 <body>
@@ -853,9 +937,9 @@ function fullCard(t){
       <div class="thead"><div><h3 class="ttl"><span>${esc(t.title)}</span><button type="button" class="rn" data-a="rename" title="Change heading" aria-label="Change heading">✎</button></h3>
         <div class="meta">${tk}${t.owner?`<span>👤 ${esc(t.owner)}</span>`:''}${prodOf(t)?`<span class="ptag" style="--pc:${esc(prodOf(t).color)}"><i></i>${esc(prodOf(t).name)}</span>`:''}${t.project?`<span>▣ ${esc(t.project)}</span>`:''}${t.waitOn&&!done?`<span class="kwait ${daysSince(t.waitSince)>=3?'long':''}">⏳ Waiting on ${esc(t.waitOn)} since ${esc(t.waitSince||'')} <button class="lnk" data-a="unwait">Clear</button></span>`:''}${t.due?`<span>◷ Due ${esc(t.due)}</span>`:''}${done&&t.doneAt?`<span>✓ Completed ${esc(t.doneAt)}</span>`:''}</div></div>
         <div class="row">${!done?`<span class="pri pri-${pri}">${pri}</span>`:''}${over?'<span class="badge b-over">Overdue</span>':''}<span class="badge ${done?'b-done':'b-pend'}">${done?'Completed':(t.checks.length?pc+' pending':'Pending')}</span>
-        <div class="tact"><button class="btn sm" data-a="edit">Edit</button><button class="btn sm del" data-a="del">Delete</button></div></div></div>
+        <div class="tact">${!t.checks.length?`<button class="btn sm ${t.manualDone?'':'p'}" data-a="toggle">${t.manualDone?'↺ Reopen':'✓ Mark completed'}</button>`:''}<button class="btn sm" data-a="edit">Edit</button><button class="btn sm del" data-a="del">Delete</button></div></div></div>
       ${t.checks.length?`<div class="prog"><div class="pt"><i style="width:${Math.round((t.checks.length-pc)/t.checks.length*100)}%"></i></div><b>${t.checks.length-pc} of ${t.checks.length} done</b></div><div class="checks">${t.checks.map((c,i)=>`<div class="ck s-${c.s}"><span class="nm">${esc(c.n)}</span><div class="seg">${['pending','done','na'].map(s=>`<button data-a="ck" data-i="${i}" data-s="${s}" class="${c.s===s?'on-'+s:''}">${s==='pending'?'To do':s==='done'?'Done':'N/A'}</button>`).join('')}</div></div>`).join('')}</div>`
-        :`<div style="margin-top:10px"><button class="btn sm" data-a="toggle">${t.manualDone?'Mark as pending':'Mark as completed'}</button></div>`}
+        :''}
       ${t.links.length?`<div class="links">${t.links.map(l=>safeUrl(l.u)?`<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.n||l.u)}</a>`:'').join('')}</div>`:''}
       ${t.notes?`<div class="notes">${esc(t.notes)}</div>`:''}
     </article>`;}
@@ -867,9 +951,9 @@ function renderDet(t){
   const items=[...(t.comments||[]).map(c=>({...c,k:'c'})),...(tlMode==='all'?(t.log||[]).map(l=>({...l,k:'l'})):[])].sort((a,b)=>a.at<b.at?1:-1);
   const r=t.reminder||null;
   $('detBody').innerHTML=fullCard(t)+`<section class="dtools">
-    <div class="dt"><label for="dProd" title="Product">📦</label><select id="dProd"><option value="">No product</option>${S.products.map(p=>`<option value="${esc(p.id)}" ${t.product===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
-    <div class="dt asg"><label for="dOwn" title="Assigned to">👤</label>${ownersOf(t).map(o=>`<span class="achip">${esc(o)}<button type="button" data-unown="${esc(o)}" aria-label="Remove ${esc(o)}">×</button></span>`).join('')}<select id="dOwn"><option value="">${ownersOf(t).length?'+ Add':'Assign…'}</option>${[...new Set([...S.team.map(m=>m.name),...S.tasks.flatMap(ownersOf)])].filter(n=>!hasOwner(t,n)).sort((a,b)=>a.localeCompare(b)).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}<option value="__new">+ New person…</option></select></div><span class="sep"></span>
-    <div class="dt rem"><label title="Reminder">⏰</label>
+    <div class="dt"><label for="dProd" title="Product"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></label><select id="dProd"><option value="">No product</option>${S.products.map(p=>`<option value="${esc(p.id)}" ${t.product===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
+    <div class="dt asg"><label for="dOwn" title="Assigned to"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></label>${ownersOf(t).map(o=>`<span class="achip">${esc(o)}<button type="button" data-unown="${esc(o)}" aria-label="Remove ${esc(o)}">×</button></span>`).join('')}<select id="dOwn"><option value="">${ownersOf(t).length?'+ Add':'Assign…'}</option>${[...new Set([...S.team.map(m=>m.name),...S.tasks.flatMap(ownersOf)])].filter(n=>!hasOwner(t,n)).sort((a,b)=>a.localeCompare(b)).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}<option value="__new">+ New person…</option></select></div>
+    <div class="dt rem"><label title="Reminder"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3L2 6M19 3l3 3"/></svg></label>
       <div class="remrow"><input type="datetime-local" id="dRemAt" value="${esc(r?r.at:'')}"><select id="dRemRep">${REP.map(([k,l])=>`<option value="${k}" ${r&&r.repeat===k?'selected':''}>${l}</option>`).join('')}</select>
       <button type="button" class="btn sm p" id="dRemSave">${r?'Update':'Set'}</button>${r?'<button type="button" class="btn sm del" id="dRemDel">Remove</button>':''}</div>
       ${r?`<span class="remset" title="${esc(remText(r))}">✓ ${esc(remText(r))}</span>`:''}</div>
