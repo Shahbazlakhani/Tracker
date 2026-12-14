@@ -728,6 +728,25 @@ body.selmode .list{padding-bottom:80px}
 @media(max-width:760px){.drv .row.nowrap{flex-wrap:wrap}}
 
 .gtag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding:1px 6px;border-radius:3px;background:var(--chk);color:var(--muted)}
+
+/* sub-tasks */
+.crumb{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:12.5px;color:var(--muted);margin:0 0 6px}
+.crumb button{border:0;background:none;color:var(--accent);font:inherit;font-weight:600;padding:0;cursor:pointer}
+.crumb button:hover{text-decoration:underline}.crumb b{color:var(--ink);font-weight:600}
+.subs{margin-top:14px}
+.fadd.sadd{grid-template-columns:1fr auto!important;display:grid;gap:8px}
+.sprog{height:4px;border-radius:2px;background:var(--chk);overflow:hidden;margin:0 0 8px}.sprog i{display:block;height:100%;background:#22A06B}
+.slist{display:grid;gap:4px;margin-bottom:8px}
+.sitem{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:6px;padding:8px 10px;cursor:pointer;font:inherit;font-size:13.5px}
+.sitem:hover{background:var(--chk)}
+.sdot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--muted)}.sdot.p{background:#E2B203}.sdot.d{background:#22A06B}
+.skey{font-size:12px;font-weight:700;color:var(--muted);flex:none}.skey:empty{display:none}
+.stit{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.sdone .stit{text-decoration:line-through;color:var(--muted)}
+.smeta{font-size:12px;color:var(--muted);flex:none}
+.slz{font-size:11px;font-weight:700;text-transform:uppercase;padding:2px 6px;border-radius:3px;background:var(--chk);color:var(--muted);flex:none}.slz.d{background:rgba(34,160,107,.18);color:#22A06B}
+.kpar{font-size:11.5px;color:var(--muted);margin:2px 0 -2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:560px){.sitem .smeta{display:none}}
 </style>
 </head>
 <body>
@@ -906,6 +925,7 @@ body.selmode .list{padding-bottom:80px}
     <div class="dh"><h2 id="dlgT">New task</h2><button type="button" id="dlgX" aria-label="Close">×</button></div>
     <div class="db">
       <div class="g2"><div><label for="fProd">Product</label><select id="fProd"></select></div><div id="tplWrap"><label for="fTpl">Template</label><select id="fTpl"></select></div></div>
+      <div><label for="fPar">Sub-task of</label><select id="fPar"></select></div>
       <div><label for="fTitle">Task *</label><input type="text" id="fTitle" required></div>
       <div class="g2">
         <div><label for="fTicket">Ticket number</label><input type="text" id="fTicket" placeholder="e.g. ABC-123 (leave empty if none)"></div>
@@ -1045,15 +1065,24 @@ function miniCard(t){
   const pc=pendingCount(t),n=t.checks.length,over=isOver(t),pri=t.priority||'medium',done=isDone(t);
   return `<button class="kc pri-b-${done?'done':pri}${done&&VIEW==='priority'?' isdone':''}${SEL.has(t.id)?' sel':''}" data-id="${t.id}" type="button">
     <div class="kt">${t.ticket?`<span class="key">${esc(t.ticket)}</span>`:'<span class="key nk">No ticket</span>'}${!done?`<span class="pri pri-${pri}">${pri}</span>`:''}</div>
-    <div class="kh">${esc(t.title)}</div>${t.waitOn&&!done?`<div class="kwait ${daysSince(t.waitSince)>=3?'long':''}">⏳ Waiting on ${esc(t.waitOn)} · ${daysSince(t.waitSince)===0?'today':daysSince(t.waitSince)+'d'}</div>`:''}${(t.comments||[]).length?`<div class="klast">“${esc(t.comments[t.comments.length-1].text)}”</div>`:''}
+    ${parentOf(t)?`<div class="kpar">↳ ${esc(parentOf(t).ticket||parentOf(t).title)}</div>`:''}<div class="kh">${esc(t.title)}</div>${t.waitOn&&!done?`<div class="kwait ${daysSince(t.waitSince)>=3?'long':''}">⏳ Waiting on ${esc(t.waitOn)} · ${daysSince(t.waitSince)===0?'today':daysSince(t.waitSince)+'d'}</div>`:''}${(t.comments||[]).length?`<div class="klast">“${esc(t.comments[t.comments.length-1].text)}”</div>`:''}
     ${n?`<div class="kp"><div class="pt"><i style="width:${Math.round((n-pc)/n*100)}%"></i></div><span>${n-pc}/${n}</span></div>`:''}
-    <div class="kf">${t.due?`<span class="${over?'od':''}">◷ ${esc(t.due.slice(5))}${over?' overdue':''}</span>`:''}${t.owner?`<span>👤 ${esc(t.owner)}</span>`:''}${!n?'<span class="gtag">General</span>':''}${prodOf(t)&&!PROD?`<span class="ptag" style="--pc:${esc(prodOf(t).color)}"><i></i>${esc(prodOf(t).name)}</span>`:''}${t.project?`<span>▣ ${esc(t.project)}</span>`:''}${t.links.length?`<span>🔗 ${t.links.length}</span>`:''}${(t.comments||[]).length?`<span>💬 ${t.comments.length}</span>`:''}${t.reminder&&!t.reminder.off&&!done?`<span class="krem">⏰ ${esc(t.reminder.at.slice(5).replace('T',' '))}${t.reminder.repeat!=='none'?' · '+esc(REPS[t.reminder.repeat]):''}</span>`:''}${done&&t.doneAt?`<span>✓ ${esc(t.doneAt.slice(5))}</span>`:''}</div>
+    <div class="kf">${t.due?`<span class="${over?'od':''}">◷ ${esc(t.due.slice(5))}${over?' overdue':''}</span>`:''}${t.owner?`<span>👤 ${esc(t.owner)}</span>`:''}${!n?'<span class="gtag">General</span>':''}${(()=>{const K=kidsOf(t);return K.length?`<span title="Sub-tasks done">⑂ ${K.filter(isDone).length}/${K.length}</span>`:'';})()}${prodOf(t)&&!PROD?`<span class="ptag" style="--pc:${esc(prodOf(t).color)}"><i></i>${esc(prodOf(t).name)}</span>`:''}${t.project?`<span>▣ ${esc(t.project)}</span>`:''}${t.links.length?`<span>🔗 ${t.links.length}</span>`:''}${(t.comments||[]).length?`<span>💬 ${t.comments.length}</span>`:''}${t.reminder&&!t.reminder.off&&!done?`<span class="krem">⏰ ${esc(t.reminder.at.slice(5).replace('T',' '))}${t.reminder.repeat!=='none'?' · '+esc(REPS[t.reminder.repeat]):''}</span>`:''}${done&&t.doneAt?`<span>✓ ${esc(t.doneAt.slice(5))}</span>`:''}</div>
   </button>`;
 }
+/* ===== sub-tasks ===== */
+const kidsOf=t=>S.tasks.filter(x=>x.parent===t.id).sort((a,b)=>a.created-b.created);
+const parentOf=t=>t&&t.parent?S.tasks.find(x=>x.id===t.parent)||null:null;
+function ancestors(t){const a=[],seen=new Set([t.id]);let p=parentOf(t);while(p&&!seen.has(p.id)){a.unshift(p);seen.add(p.id);p=parentOf(p);}return a;}
+function descendants(t){const out=[],q=[t],seen=new Set([t.id]);while(q.length){const c=q.shift();S.tasks.forEach(x=>{if(x.parent===c.id&&!seen.has(x.id)){seen.add(x.id);out.push(x);q.push(x);}});}return out;}
+const tLabel=t=>(t.ticket?t.ticket+' · ':'')+t.title;
+function addSub(par,title){const now=nowIso();const st={id:uid(),created:Date.now(),createdOn:today(),doneAt:'',manualDone:false,title,ticket:'',ticketUrl:'',project:par.project||'',priority:par.priority||'medium',product:par.product||'',owner:'',due:'',notes:'',links:[],waitOn:'',waitSince:'',reminder:null,checks:[],comments:[],log:[{at:now,text:'Sub-task created under: '+tLabel(par)}],parent:par.id};
+  S.tasks.push(st);hist('Created',st,'Sub-task of '+tLabel(par));logEv(par,'Sub-task added: '+title);save();renderList();return st;}
 function fullCard(t){
     const done=isDone(t),pc=pendingCount(t),over=isOver(t),pri=t.priority||'medium';
     const tkIn=t.ticket?(safeUrl(t.ticketUrl)?`<a href="${esc(t.ticketUrl)}" target="_blank" rel="noopener">${esc(t.ticket)} ↗</a>`:esc(t.ticket)):(safeUrl(t.ticketUrl)?`<a href="${esc(t.ticketUrl)}" target="_blank" rel="noopener">Ticket ↗</a>`:'');const tk=tkIn?`<span class="tk">${tkIn}</span>`:'<span>No ticket</span>';
     return `<article class="task ${done?'done':''}" data-id="${t.id}">
+      ${ancestors(t).length?`<nav class="crumb" aria-label="Parent tasks">${ancestors(t).map(a=>`<button type="button" data-goto="${esc(a.id)}" title="Open parent task">${esc(a.ticket||a.title)}</button>`).join('<span>›</span>')}<span>›</span><b>${esc(t.ticket||t.title)}</b></nav>`:''}
       <div class="thead"><div><h3 class="ttl"><span>${esc(t.title)}</span><button type="button" class="rn" data-a="rename" title="Change heading" aria-label="Change heading">✎</button></h3>
         <div class="meta">${tk}${t.owner?`<span>👤 ${esc(t.owner)}</span>`:''}${prodOf(t)?`<span class="ptag" style="--pc:${esc(prodOf(t).color)}"><i></i>${esc(prodOf(t).name)}</span>`:''}${t.project?`<span>▣ ${esc(t.project)}</span>`:''}${t.waitOn&&!done?`<span class="kwait ${daysSince(t.waitSince)>=3?'long':''}">⏳ Waiting on ${esc(t.waitOn)} since ${esc(t.waitSince||'')} <button class="lnk" data-a="unwait">Clear</button></span>`:''}${t.due?`<span>◷ Due ${esc(t.due)}</span>`:''}${done&&t.doneAt?`<span>✓ Completed ${esc(t.doneAt)}</span>`:''}</div></div>
         <div class="row">${!done?`<span class="pri pri-${pri}">${pri}</span>`:''}${over?'<span class="badge b-over">Overdue</span>':''}<span class="badge ${done?'b-done':'b-pend'}">${done?'Completed':(t.checks.length?pc+' pending':'Pending')}</span>
@@ -1079,7 +1108,12 @@ function renderDet(t){
       <div class="remrow"><input type="datetime-local" id="dRemAt" value="${esc(r?r.at:'')}"><select id="dRemRep">${REP.map(([k,l])=>`<option value="${k}" ${r&&r.repeat===k?'selected':''}>${l}</option>`).join('')}</select>
       <button type="button" class="btn sm p" id="dRemSave">${r?'Update':'Set'}</button>${r?'<button type="button" class="btn sm del" id="dRemDel">Remove</button>':''}</div>
       ${r?`<span class="remset" title="${esc(remText(r))}">✓ ${esc(remText(r))}</span>`:''}</div>
-  </section><section class="files">
+  </section>${(()=>{const K=kidsOf(t),dn=K.filter(isDone).length;return `<section class="subs">
+    <div class="ch"><h4>Sub-tasks <span class="cnt">${K.length?dn+'/'+K.length+' done':'0'}</span></h4></div>
+    ${K.length?`<div class="sprog"><i style="width:${Math.round(dn/K.length*100)}%"></i></div>`:''}
+    <div class="slist">${K.map(k=>{const d=isDone(k),pc=pendingCount(k),n=k.checks.length,gk=kidsOf(k);return `<button type="button" class="sitem ${d?'sdone':''}" data-goto="${esc(k.id)}"><span class="sdot ${d?'d':(n&&pc<n)||gk.some(isDone)?'p':''}"></span><span class="skey">${esc(k.ticket||'')}</span><span class="stit">${esc(k.title)}</span>${gk.length?`<span class="smeta">⑂ ${gk.filter(isDone).length}/${gk.length}</span>`:''}${n?`<span class="smeta">${n-pc}/${n}</span>`:''}${k.owner?`<span class="smeta">👤 ${esc(k.owner)}</span>`:''}<span class="slz ${d?'d':''}">${d?'Done':(n&&pc<n)||gk.some(isDone)?'In progress':'To do'}</span></button>`;}).join('')||'<p class="hint" style="margin:0 0 4px">No sub-tasks yet. Break this task into smaller steps below.</p>'}</div>
+    <div class="fadd sadd"><input type="text" id="subIn" placeholder="Add a sub-task and press Enter"><button type="button" class="btn sm p" id="subGo">Add</button></div>
+  </section>`;})()}<section class="files">
     <div class="ch"><h4>Files &amp; links <span class="cnt">${t.links.length}</span></h4></div>
     <div class="flist">${t.links.map((l,i)=>{const k=fileKind(l.u);return `<div class="fitem"><span class="fic" style="--fc:${k.c}">${k.i}</span><a href="${esc(safeUrl(l.u)||'#')}" target="_blank" rel="noopener" class="fname" title="${esc(l.u)}">${esc(l.n||k.l)}</a><span class="fk">${k.l}</span><button type="button" class="fx" data-fren="${i}" title="Rename">✎</button><button type="button" class="fx del" data-fdel="${i}" title="Remove">×</button></div>`;}).join('')||'<p class="hint" style="margin:0 0 4px">No files yet. Add a Google Drive link below.</p>'}</div>
     <div class="fadd"><input type="text" id="fT" placeholder="Title, e.g. Release document"><input type="url" id="fU" placeholder="Paste link (Drive, Docs, Sheets…)"><button type="button" class="btn sm p" id="fGo">Add</button></div>
@@ -1092,6 +1126,9 @@ function renderDet(t){
   const addFile=()=>{const u=$('fU').value.trim();let n=$('fT').value.trim();if(!u){$('fU').focus();return;}
     if(!safeUrl(u)){alert('The link must start with https://');return;}if(!n)n=fileKind(u).l;
     t.links.push({n,u});logEv(t,'File added: '+n);save();renderList();renderDet(t);setTimeout(()=>$('fT')&&$('fT').focus(),0);};
+  const doSub=()=>{const v=$('subIn').value.trim();if(!v){$('subIn').focus();return;}addSub(t,v);renderDet(t);setTimeout(()=>$('subIn')&&$('subIn').focus(),0);};
+  $('subGo').onclick=doSub;$('subIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();doSub();}};
+  $('detBody').querySelectorAll('[data-goto]').forEach(b=>b.onclick=e=>{if(e.ctrlKey||e.metaKey){openTab(b.dataset.goto);return;}openDet(b.dataset.goto);$('detBody').scrollTop=0;$('det').querySelector('.dbody')&&($('det').querySelector('.dbody').scrollTop=0);});
   $('fGo').onclick=addFile;$('fU').onkeydown=$('fT').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addFile();}};
   $('fU').addEventListener('input',()=>{if(!$('fT').value.trim()){const k=fileKind($('fU').value);if(k.l!=='Link')$('fT').placeholder='Title (e.g. '+k.l+')';}});
   $('detBody').querySelectorAll('[data-fdel]').forEach(b=>b.onclick=()=>{const l=t.links[+b.dataset.fdel];if(!confirm('Remove "'+(l.n||l.u)+'" from this task?'))return;t.links.splice(+b.dataset.fdel,1);logEv(t,'File removed: '+(l.n||l.u));save();renderList();renderDet(t);});
@@ -1203,6 +1240,7 @@ function openForm(t){
   $('fProd').innerHTML='<option value="">No product</option>'+S.products.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
   $('fProd').value=t?(t.product||''):PROD;
   $('tplWrap').style.display=t?'none':'';
+  {const bad=t?new Set([t.id,...descendants(t).map(x=>x.id)]):new Set();$('fPar').innerHTML='<option value="">— None (main task) —</option>'+S.tasks.filter(x=>!bad.has(x.id)).sort((a,b)=>b.created-a.created).map(x=>`<option value="${esc(x.id)}">${esc((ancestors(x).length?'↳ ':'')+tLabel(x)).slice(0,90)}</option>`).join('');$('fPar').value=t?.parent||'';}
   $('fTpl').innerHTML='<option value="">No template (tick below)</option>'+S.templates.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
   $('waitList').innerHTML=[...new Set([...WAITERS,...S.tasks.map(x=>x.waitOn).filter(Boolean)])].map(w=>`<option value="${esc(w)}">`).join('');
   $('fRemRep').innerHTML=REP.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');$('fRemAt').value=t?.reminder?.at||'';$('fRemRep').value=t?.reminder?.repeat||'none';
@@ -1228,12 +1266,12 @@ $('frm').onsubmit=e=>{
   const links=[...$('fLinks').children].map(r=>{const [n,u]=r.querySelectorAll('input');return{n:n.value.trim(),u:u.value.trim()};}).filter(l=>l.u);
   const bad=links.find(l=>!safeUrl(l.u))||($('fTicketUrl').value.trim()&&!safeUrl($('fTicketUrl').value.trim()));
   if(bad){alert('Links must start with https:// or http://');return;}
-  const data={title,ticket:$('fTicket').value.trim(),ticketUrl:$('fTicketUrl').value.trim(),project:$('fProject').value.trim(),priority:$('fPri').value,product:$('fProd').value,owner:$('fOwner').value.trim(),waitOn:$('fWait').value.trim(),waitSince:$('fWait').value.trim()?($('fWaitSince').value||today()):'',due:$('fDue').value,notes:$('fNotes').value.trim(),links,
+  const data={title,ticket:$('fTicket').value.trim(),ticketUrl:$('fTicketUrl').value.trim(),project:$('fProject').value.trim(),priority:$('fPri').value,product:$('fProd').value,parent:$('fPar').value,owner:$('fOwner').value.trim(),waitOn:$('fWait').value.trim(),waitSince:$('fWait').value.trim()?($('fWaitSince').value||today()):'',due:$('fDue').value,notes:$('fNotes').value.trim(),links,
     checks:formChecks.filter(c=>c.on).map(c=>({n:c.n,s:c.s||'pending'}))};
   {const ra=$('fRemAt').value,rr=$('fRemRep').value,old=editing&&editing.reminder;
     data.reminder=ra?(old&&old.at===ra&&old.repeat===rr?old:{at:ra,repeat:rr,lastFired:'',snooze:'',off:false}):null;}
-  if(editing){const was=isDone(editing),ow=editing.waitOn||'';withMoveLog(editing,()=>Object.assign(editing,data));if(ow!==data.waitOn)logEv(editing,data.waitOn?'Now waiting on '+data.waitOn:'No longer waiting on '+ow);else logEv(editing,'Task details edited');const now=isDone(editing);if(now&&!was)editing.doneAt=today();if(!now)editing.doneAt='';}
-  else{const nt={id:uid(),created:Date.now(),createdOn:today(),doneAt:'',manualDone:false,comments:[],log:[{at:nowIso(),text:'Task created'}],...data};S.tasks.push(nt);hist('Created',nt,[prodOf(nt)?.name,nt.owner?'owner '+nt.owner:'',nt.priority+' priority'].filter(Boolean).join(' · '));}
+  if(editing){const was=isDone(editing),ow=editing.waitOn||'',op=editing.parent||'';withMoveLog(editing,()=>Object.assign(editing,data));if(op!==(data.parent||'')){const np=parentOf(editing);logEv(editing,np?'Made a sub-task of '+tLabel(np):'Made a main task');}if(ow!==data.waitOn)logEv(editing,data.waitOn?'Now waiting on '+data.waitOn:'No longer waiting on '+ow);else logEv(editing,'Task details edited');const now=isDone(editing);if(now&&!was)editing.doneAt=today();if(!now)editing.doneAt='';}
+  else{const nt={id:uid(),created:Date.now(),createdOn:today(),doneAt:'',manualDone:false,comments:[],log:[{at:nowIso(),text:'Task created'}],...data};S.tasks.push(nt);if(parentOf(nt))logEv(parentOf(nt),'Sub-task added: '+nt.title);hist('Created',nt,[prodOf(nt)?.name,nt.owner?'owner '+nt.owner:'',nt.priority+' priority'].filter(Boolean).join(' · '));}
   save();$('dlg').close();renderList();
 };
 
@@ -1531,12 +1569,12 @@ function memberText(n){const st=memberStats(n),pn=PROD&&S.products.find(p=>p.id=
 
 /* ================= delete / trash ================= */
 let delT=null;const DELR=['Duplicate','Not needed anymore','Created by mistake','Moved to another system','Cancelled by client'];
-function openDel(t){delT=t;$('delName').innerHTML=Array.isArray(t)?'<b>'+t.length+' tasks</b>: '+t.slice(0,6).map(x=>esc(x.title)).join(', ')+(t.length>6?' …':''):'<b>'+esc(t.title)+'</b>'+(t.ticket?' · '+esc(t.ticket):'');$('delWhy').value='';
+function openDel(t){delT=t;const sub=(Array.isArray(t)?t:[t]).flatMap(descendants).filter((x,i,a)=>a.indexOf(x)===i&&!(Array.isArray(t)?t:[t]).includes(x)).length;$('delName').innerHTML=Array.isArray(t)?'<b>'+t.length+' tasks</b>: '+t.slice(0,6).map(x=>esc(x.title)).join(', ')+(t.length>6?' …':''):'<b>'+esc(t.title)+'</b>'+(t.ticket?' · '+esc(t.ticket):'');if(sub)$('delName').innerHTML+='<br><span style="color:var(--danger,#C9372C)">Its '+sub+' sub-task'+(sub>1?'s':'')+' will also go to trash.</span>';$('delWhy').value='';
   $('delQuick').innerHTML=DELR.map(r=>`<button type="button" class="chip" data-r="${r}">${r}</button>`).join('');
   $('delQuick').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{$('delWhy').value=b.dataset.r;$('delWhy').focus();});
   $('delD').showModal();setTimeout(()=>$('delWhy').focus(),50);}
 $('delGo').onclick=()=>{const why=$('delWhy').value.trim();if(!why){$('delWhy').focus();$('delWhy').classList.add('need');setTimeout(()=>$('delWhy').classList.remove('need'),1200);return;}
-  if(!delT)return;const L=Array.isArray(delT)?delT:[delT];L.forEach(t=>{S.tasks=S.tasks.filter(x=>x!==t);(t.log=t.log||[]).push({at:nowIso(),text:'Deleted: '+why});
+  if(!delT)return;const L0=Array.isArray(delT)?delT:[delT];const L=[...new Set([...L0,...L0.flatMap(descendants)])];L.forEach(t=>{S.tasks=S.tasks.filter(x=>x!==t);(t.log=t.log||[]).push({at:nowIso(),text:'Deleted: '+why});
   S.trash.push({task:t,at:nowIso(),reason:why});hist('Deleted',t,why);});if(Array.isArray(delT))endSel();delT=null;save();$('delD').close();if($('det').open)$('det').close();renderList();};
 function renderTrash(){
   $('trN').textContent=S.trash.length;$('trBtn').classList.toggle('hastr',S.trash.length>0);
