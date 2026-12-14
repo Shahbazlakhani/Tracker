@@ -726,6 +726,8 @@ body.selmode .list{padding-bottom:80px}
 .solomsg.bad{background:#C9372C}
 .drv [hidden],#bkDl[hidden]{display:none!important}
 @media(max-width:760px){.drv .row.nowrap{flex-wrap:wrap}}
+
+.gtag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding:1px 6px;border-radius:3px;background:var(--chk);color:var(--muted)}
 </style>
 </head>
 <body>
@@ -748,6 +750,7 @@ body.selmode .list{padding-bottom:80px}
         <button class="chip" data-f="done">Completed<span class="n" id="nD">0</span></button>
         <button class="chip" data-f="today">Today<span class="n" id="nT">0</span></button>
         <button class="chip" data-f="waiting">Waiting<span class="n" id="nW">0</span></button>
+        <button class="chip" data-f="general" title="Tasks with no checklist">General<span class="n" id="nG">0</span></button>
         <button class="chip on" data-f="all">All<span class="n" id="nA">0</span></button>
       </div>
       <span class="brk"></span>
@@ -913,7 +916,7 @@ body.selmode .list{padding-bottom:80px}
         <div class="g2" style="gap:10px"><div><label for="fDue">Due date</label><input type="date" id="fDue"></div><div><label for="fPri">Priority</label><select id="fPri"><option value="high">High</option><option value="medium" selected>Medium</option><option value="low">Low</option></select></div></div>
       </div>
       <div><label>File links</label><div id="fLinks"></div><button type="button" class="btn sm" id="addLink">+ Add link</button></div>
-      <div id="ckWrap"><label>Checklist</label><div class="cklist" id="fChecks"></div>
+      <div id="ckWrap"><label>Checklist</label><div class="cklist" id="fChecks"></div><p class="hint" id="ckHint" style="margin:6px 0 0">Tick what this task needs. Nothing ticked = <b>General</b> task.</p>
         <div class="row" style="margin-top:8px"><input type="text" id="fExtra" placeholder="Extra item just for this task" style="max-width:300px"><button type="button" class="btn sm" id="addExtra">Add</button></div></div>
       <div><label for="fOwner">Owner (who is doing it)</label><input type="text" id="fOwner" list="ownList" placeholder="e.g. Arsalan, Sadaf (comma for more than one)"><datalist id="ownList"></datalist></div>
       <div class="g2"><div><label for="fWait">Waiting on</label><input type="text" id="fWait" list="waitList" placeholder="Leave empty if not waiting"><datalist id="waitList"></datalist></div><div><label for="fWaitSince">Waiting since</label><input type="date" id="fWaitSince"></div></div>
@@ -1011,7 +1014,7 @@ function renderProdBar(){
 function renderList(){
   if(typeof renderTrash==='function'&&$('trN'))renderTrash();
   const ST=scoped();renderProdBar();
-  $('nT').textContent=ST.filter(isToday).length;$('nW').textContent=ST.filter(t=>!isDone(t)&&t.waitOn).length;
+  $('nT').textContent=ST.filter(isToday).length;$('nW').textContent=ST.filter(t=>!isDone(t)&&t.waitOn).length;$('nG').textContent=ST.filter(t=>!isDone(t)&&!t.checks.length).length;
   const oc=ST.filter(isOver).length,tc=ST.filter(t=>!isDone(t)&&t.due===today()).length;
   $('alert').innerHTML=(oc||tc)&&!sessionStorage.getItem('wtAlertX')?`<div class="alert"><span class="ic">!</span><p>${oc?`<b>${oc} task${oc>1?'s are':' is'} overdue</b>`:''}${oc&&tc?' and ':''}${tc?`<b style="color:var(--amber)">${tc} due today</b>`:''}.</p><button class="btn sm" id="alertGo">Show them</button><button class="x" id="alertX" aria-label="Dismiss">×</button></div>`:'';
   if($('alertGo')){$('alertGo').onclick=()=>goTasks('today');$('alertX').onclick=()=>{try{sessionStorage.setItem('wtAlertX','1')}catch(e){}$('alert').innerHTML='';};}
@@ -1019,7 +1022,7 @@ function renderList(){
   if($('clrX'))$('clrX').onclick=()=>{XF=null;if(F==='overdue')setF('all');renderList();};
   $('nP').textContent=ST.filter(t=>!isDone(t)).length;$('nD').textContent=ST.filter(isDone).length;$('nA').textContent=ST.length;
   const q=$('q').value.trim().toLowerCase();
-  let items=ST.filter(t=>F==='all'||(F==='done'?isDone(t):F==='today'?isToday(t):F==='overdue'?isOver(t):F==='waiting'?(!isDone(t)&&!!t.waitOn):!isDone(t)));
+  let items=ST.filter(t=>F==='all'||(F==='done'?isDone(t):F==='today'?isToday(t):F==='overdue'?isOver(t):F==='waiting'?(!isDone(t)&&!!t.waitOn):F==='general'?!t.checks.length:!isDone(t)));
   if(XF&&XF.kind==='wait')items=items.filter(t=>t.waitOn===XF.v);
   if(XF&&XF.kind==='owner')items=items.filter(t=>hasOwner(t,XF.v));
   if(XF&&XF.kind==='product'){}
@@ -1044,7 +1047,7 @@ function miniCard(t){
     <div class="kt">${t.ticket?`<span class="key">${esc(t.ticket)}</span>`:'<span class="key nk">No ticket</span>'}${!done?`<span class="pri pri-${pri}">${pri}</span>`:''}</div>
     <div class="kh">${esc(t.title)}</div>${t.waitOn&&!done?`<div class="kwait ${daysSince(t.waitSince)>=3?'long':''}">⏳ Waiting on ${esc(t.waitOn)} · ${daysSince(t.waitSince)===0?'today':daysSince(t.waitSince)+'d'}</div>`:''}${(t.comments||[]).length?`<div class="klast">“${esc(t.comments[t.comments.length-1].text)}”</div>`:''}
     ${n?`<div class="kp"><div class="pt"><i style="width:${Math.round((n-pc)/n*100)}%"></i></div><span>${n-pc}/${n}</span></div>`:''}
-    <div class="kf">${t.due?`<span class="${over?'od':''}">◷ ${esc(t.due.slice(5))}${over?' overdue':''}</span>`:''}${t.owner?`<span>👤 ${esc(t.owner)}</span>`:''}${prodOf(t)&&!PROD?`<span class="ptag" style="--pc:${esc(prodOf(t).color)}"><i></i>${esc(prodOf(t).name)}</span>`:''}${t.project?`<span>▣ ${esc(t.project)}</span>`:''}${t.links.length?`<span>🔗 ${t.links.length}</span>`:''}${(t.comments||[]).length?`<span>💬 ${t.comments.length}</span>`:''}${t.reminder&&!t.reminder.off&&!done?`<span class="krem">⏰ ${esc(t.reminder.at.slice(5).replace('T',' '))}${t.reminder.repeat!=='none'?' · '+esc(REPS[t.reminder.repeat]):''}</span>`:''}${done&&t.doneAt?`<span>✓ ${esc(t.doneAt.slice(5))}</span>`:''}</div>
+    <div class="kf">${t.due?`<span class="${over?'od':''}">◷ ${esc(t.due.slice(5))}${over?' overdue':''}</span>`:''}${t.owner?`<span>👤 ${esc(t.owner)}</span>`:''}${!n?'<span class="gtag">General</span>':''}${prodOf(t)&&!PROD?`<span class="ptag" style="--pc:${esc(prodOf(t).color)}"><i></i>${esc(prodOf(t).name)}</span>`:''}${t.project?`<span>▣ ${esc(t.project)}</span>`:''}${t.links.length?`<span>🔗 ${t.links.length}</span>`:''}${(t.comments||[]).length?`<span>💬 ${t.comments.length}</span>`:''}${t.reminder&&!t.reminder.off&&!done?`<span class="krem">⏰ ${esc(t.reminder.at.slice(5).replace('T',' '))}${t.reminder.repeat!=='none'?' · '+esc(REPS[t.reminder.repeat]):''}</span>`:''}${done&&t.doneAt?`<span>✓ ${esc(t.doneAt.slice(5))}</span>`:''}</div>
   </button>`;
 }
 function fullCard(t){
@@ -1200,19 +1203,19 @@ function openForm(t){
   $('fProd').innerHTML='<option value="">No product</option>'+S.products.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
   $('fProd').value=t?(t.product||''):PROD;
   $('tplWrap').style.display=t?'none':'';
-  $('fTpl').innerHTML='<option value="">Default checklist</option>'+S.templates.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+  $('fTpl').innerHTML='<option value="">No template (tick below)</option>'+S.templates.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
   $('waitList').innerHTML=[...new Set([...WAITERS,...S.tasks.map(x=>x.waitOn).filter(Boolean)])].map(w=>`<option value="${esc(w)}">`).join('');
   $('fRemRep').innerHTML=REP.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');$('fRemAt').value=t?.reminder?.at||'';$('fRemRep').value=t?.reminder?.repeat||'none';
   $('fOwner').value=t?.owner||'';$('ownList').innerHTML=[...new Set([...S.team.map(m=>m.name),...S.tasks.flatMap(ownersOf)])].map(o=>`<option value="${esc(o)}">`).join('');
   $('fWait').value=t?.waitOn||'';$('fWaitSince').value=t?.waitSince||'';
-  formChecks=t?t.checks.map(c=>({n:c.n,on:true,s:c.s})):S.types.map(n=>({n,on:true,s:'pending'}));
+  formChecks=t?t.checks.map(c=>({n:c.n,on:true,s:c.s})):S.types.map(n=>({n,on:false,s:'pending'}));
   if(t)S.types.forEach(n=>{if(!formChecks.some(c=>c.n===n))formChecks.push({n,on:false,s:'pending'});});
   drawChecks();
   $('projList').innerHTML=[...new Set(S.tasks.map(x=>x.project).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join('');
   $('dlg').showModal();$('fTitle').focus();
 }
 $('addBtn').onclick=()=>openForm();
-$('fTpl').onchange=()=>{const tp=S.templates.find(x=>x.id===$('fTpl').value);const items=tp?tp.items:S.types;const all=[...new Set([...items,...S.types,...formChecks.map(c=>c.n)])];formChecks=all.map(n=>({n,on:items.includes(n),s:'pending'}));drawChecks();};
+$('fTpl').onchange=()=>{const tp=S.templates.find(x=>x.id===$('fTpl').value);const items=tp?tp.items:[];const all=[...new Set([...items,...S.types,...formChecks.map(c=>c.n)])];formChecks=all.map(n=>({n,on:items.includes(n),s:'pending'}));drawChecks();};
 $('fWait').addEventListener('input',()=>{if($('fWait').value.trim()&&!$('fWaitSince').value)$('fWaitSince').value=today();if(!$('fWait').value.trim())$('fWaitSince').value='';});
 $('fTicketUrl').addEventListener('input',()=>{const m=$('fTicketUrl').value.match(/(?:browse\/|selectedIssue=|issues\/)([A-Z][A-Z0-9_]+-\d+)/i);if(m&&!$('fTicket').value.trim())$('fTicket').value=m[1].toUpperCase();const h=$('fTicketUrl').value.match(/^https?:\/\/([^.\/]+)\.atlassian\.net/i);if(h&&!$('fProject').value.trim())$('fProject').value=h[1];});
 $('addLink').onclick=()=>linkRow();
