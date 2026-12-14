@@ -546,6 +546,17 @@ input[type=datetime-local]{border:1px solid var(--line);background:var(--field,#
 @media(min-width:761px){.dtools #dProd{max-width:125px!important}.dtools #dOwn{max-width:125px}.dtools #dRemAt{flex:0 0 172px!important}.dtools #dRemRep{max-width:112px!important}}
 .dtools .dt label{font-size:15px!important}
 .dtools .dt+.dt{margin-left:2px}
+.ttl{display:flex;align-items:flex-start;gap:6px}
+.ttl .rn{border:0;background:none;color:var(--muted);cursor:pointer;font-size:15px;padding:2px 4px;border-radius:6px;opacity:.6}
+.ttl:hover .rn,.ttl .rn:focus{opacity:1}.ttl .rn:hover{background:var(--chk);color:var(--ink)}
+.rnin{font-size:17px!important;font-weight:700;width:100%;margin-bottom:4px}
+.dtools{flex-wrap:wrap!important}
+.asg{flex-wrap:wrap;gap:5px!important}
+.achip{display:inline-flex;align-items:center;gap:2px;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.achip button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:15px;line-height:1;padding:0 4px;border-radius:50%}
+.achip button:hover{color:var(--red)}
+.dtools #dOwn{max-width:120px!important}
+#det .db{overflow-x:hidden}
 </style>
 </head>
 <body>
@@ -717,7 +728,7 @@ input[type=datetime-local]{border:1px solid var(--line);background:var(--field,#
       <div><label>File links</label><div id="fLinks"></div><button type="button" class="btn sm" id="addLink">+ Add link</button></div>
       <div id="ckWrap"><label>Checklist</label><div class="cklist" id="fChecks"></div>
         <div class="row" style="margin-top:8px"><input type="text" id="fExtra" placeholder="Extra item just for this task" style="max-width:300px"><button type="button" class="btn sm" id="addExtra">Add</button></div></div>
-      <div><label for="fOwner">Owner (who is doing it)</label><input type="text" id="fOwner" list="ownList" placeholder="e.g. Arsalan"><datalist id="ownList"></datalist></div>
+      <div><label for="fOwner">Owner (who is doing it)</label><input type="text" id="fOwner" list="ownList" placeholder="e.g. Arsalan, Sadaf (comma for more than one)"><datalist id="ownList"></datalist></div>
       <div class="g2"><div><label for="fWait">Waiting on</label><input type="text" id="fWait" list="waitList" placeholder="Leave empty if not waiting"><datalist id="waitList"></datalist></div><div><label for="fWaitSince">Waiting since</label><input type="date" id="fWaitSince"></div></div>
       <div class="g2"><div><label for="fRemAt">⏰ Remind me at</label><input type="datetime-local" id="fRemAt"></div><div><label for="fRemRep">Repeat</label><select id="fRemRep"></select></div></div>
       <div><label for="fNotes">Notes</label><textarea id="fNotes"></textarea></div>
@@ -761,7 +772,9 @@ const nowIso=()=>new Date().toISOString();
 const SL={pending:'To do',done:'Done',na:'N/A'};
 const colName=t=>isDone(t)?'Done':(t.checks.length&&t.checks.some(c=>c.s!=='pending'))?'In progress':'To do';
 function hist(a,t,detail){S.history.push({at:nowIso(),a,id:t?t.id:'',title:t?t.title:'',prod:t?(t.product||''):'',detail:detail||''});if(S.history.length>5000)S.history.splice(0,S.history.length-5000);}
-function kindOf(x){return /^Moved to product/.test(x)?'Product':/^Moved from/.test(x)?'Status':/ssign/.test(x)?'Assigned':/^Priority/.test(x)?'Priority':/^Reminder/.test(x)?'Reminder':/waiting/i.test(x)?'Waiting':/edited/.test(x)?'Edited':/→/.test(x)||/^Remaining|^All items/.test(x)?'Checklist':'Other';}
+function kindOf(x){return /^Heading changed/.test(x)?'Edited':/^Moved to product/.test(x)?'Product':/^Moved from/.test(x)?'Status':/ssign/.test(x)?'Assigned':/^Priority/.test(x)?'Priority':/^Reminder/.test(x)?'Reminder':/waiting/i.test(x)?'Waiting':/edited/.test(x)?'Edited':/→/.test(x)||/^Remaining|^All items/.test(x)?'Checklist':'Other';}
+const ownersOf=t=>(t.owner||'').split(/\s*[,;\/&]\s*|\s+and\s+/i).map(x=>x.trim()).filter(Boolean);
+const hasOwner=(t,n)=>ownersOf(t).some(o=>o.toLowerCase()===String(n).toLowerCase());
 function logEv(t,txt){(t.log=t.log||[]).push({at:nowIso(),text:txt});if(t.log.length>200)t.log.shift();hist(kindOf(txt),t,txt);}
 function withMoveLog(t,fn){const before=colName(t);fn();const after=colName(t);if(after!==before)logEv(t,'Moved from '+before+' to '+after);}
 const fmtAt=iso=>{const d=new Date(iso);return ymd(d)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
@@ -807,7 +820,7 @@ function renderList(){
   const q=$('q').value.trim().toLowerCase();
   let items=ST.filter(t=>F==='all'||(F==='done'?isDone(t):F==='today'?isToday(t):F==='overdue'?isOver(t):F==='waiting'?(!isDone(t)&&!!t.waitOn):!isDone(t)));
   if(XF&&XF.kind==='wait')items=items.filter(t=>t.waitOn===XF.v);
-  if(XF&&XF.kind==='owner')items=items.filter(t=>(t.owner||'').toLowerCase()===XF.v.toLowerCase());
+  if(XF&&XF.kind==='owner')items=items.filter(t=>hasOwner(t,XF.v));
   if(XF&&XF.kind==='product'){}
   if(XF&&XF.kind==='type')items=items.filter(t=>t.checks.some(c=>c.n===XF.v&&c.s==='pending'));
   if(XF&&XF.kind==='project')items=items.filter(t=>(t.project||'No project')===XF.v);
@@ -837,7 +850,7 @@ function fullCard(t){
     const done=isDone(t),pc=pendingCount(t),over=isOver(t),pri=t.priority||'medium';
     const tkIn=t.ticket?(safeUrl(t.ticketUrl)?`<a href="${esc(t.ticketUrl)}" target="_blank" rel="noopener">${esc(t.ticket)} ↗</a>`:esc(t.ticket)):(safeUrl(t.ticketUrl)?`<a href="${esc(t.ticketUrl)}" target="_blank" rel="noopener">Ticket ↗</a>`:'');const tk=tkIn?`<span class="tk">${tkIn}</span>`:'<span>No ticket</span>';
     return `<article class="task ${done?'done':''}" data-id="${t.id}">
-      <div class="thead"><div><h3>${esc(t.title)}</h3>
+      <div class="thead"><div><h3 class="ttl"><span>${esc(t.title)}</span><button type="button" class="rn" data-a="rename" title="Change heading" aria-label="Change heading">✎</button></h3>
         <div class="meta">${tk}${t.owner?`<span>👤 ${esc(t.owner)}</span>`:''}${prodOf(t)?`<span class="ptag" style="--pc:${esc(prodOf(t).color)}"><i></i>${esc(prodOf(t).name)}</span>`:''}${t.project?`<span>▣ ${esc(t.project)}</span>`:''}${t.waitOn&&!done?`<span class="kwait ${daysSince(t.waitSince)>=3?'long':''}">⏳ Waiting on ${esc(t.waitOn)} since ${esc(t.waitSince||'')} <button class="lnk" data-a="unwait">Clear</button></span>`:''}${t.due?`<span>◷ Due ${esc(t.due)}</span>`:''}${done&&t.doneAt?`<span>✓ Completed ${esc(t.doneAt)}</span>`:''}</div></div>
         <div class="row">${!done?`<span class="pri pri-${pri}">${pri}</span>`:''}${over?'<span class="badge b-over">Overdue</span>':''}<span class="badge ${done?'b-done':'b-pend'}">${done?'Completed':(t.checks.length?pc+' pending':'Pending')}</span>
         <div class="tact"><button class="btn sm" data-a="edit">Edit</button><button class="btn sm del" data-a="del">Delete</button></div></div></div>
@@ -855,7 +868,7 @@ function renderDet(t){
   const r=t.reminder||null;
   $('detBody').innerHTML=fullCard(t)+`<section class="dtools">
     <div class="dt"><label for="dProd" title="Product">📦</label><select id="dProd"><option value="">No product</option>${S.products.map(p=>`<option value="${esc(p.id)}" ${t.product===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
-    <div class="dt"><label for="dOwn" title="Assigned to">👤</label><select id="dOwn"><option value="">Unassigned</option>${[...new Set([...S.team.map(m=>m.name),...S.tasks.map(x=>x.owner).filter(Boolean),t.owner].filter(Boolean))].sort((a,b)=>a.localeCompare(b)).map(n=>`<option value="${esc(n)}" ${t.owner===n?'selected':''}>${esc(n)}</option>`).join('')}<option value="__new">+ New person…</option></select></div><span class="sep"></span>
+    <div class="dt asg"><label for="dOwn" title="Assigned to">👤</label>${ownersOf(t).map(o=>`<span class="achip">${esc(o)}<button type="button" data-unown="${esc(o)}" aria-label="Remove ${esc(o)}">×</button></span>`).join('')}<select id="dOwn"><option value="">${ownersOf(t).length?'+ Add':'Assign…'}</option>${[...new Set([...S.team.map(m=>m.name),...S.tasks.flatMap(ownersOf)])].filter(n=>!hasOwner(t,n)).sort((a,b)=>a.localeCompare(b)).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}<option value="__new">+ New person…</option></select></div><span class="sep"></span>
     <div class="dt rem"><label title="Reminder">⏰</label>
       <div class="remrow"><input type="datetime-local" id="dRemAt" value="${esc(r?r.at:'')}"><select id="dRemRep">${REP.map(([k,l])=>`<option value="${k}" ${r&&r.repeat===k?'selected':''}>${l}</option>`).join('')}</select>
       <button type="button" class="btn sm p" id="dRemSave">${r?'Update':'Set'}</button>${r?'<button type="button" class="btn sm del" id="dRemDel">Remove</button>':''}</div>
@@ -866,10 +879,11 @@ function renderDet(t){
       <div class="row" style="justify-content:space-between"><div class="quick">${['Started work','Waiting on review','Blocked','Done, needs testing'].map(q=>`<button type="button" class="chip" data-q="${q}">${q}</button>`).join('')}</div><button type="button" class="btn p sm" id="cmtGo">Add comment</button></div></div>
     <ol class="tl">${items.map(x=>x.k==='c'?`<li class="c"><div class="tlh"><b>Comment</b><span>${esc(fmtAt(x.at))}</span><button class="lnk" data-cdel="${esc(x.id)}">Delete</button></div><div class="tlb">${esc(x.text)}</div></li>`:`<li class="l"><span>${esc(x.text)}</span><span class="t">${esc(fmtAt(x.at))}</span></li>`).join('')||'<li class="none">No comments yet.</li>'}</ol></section>`;
   $('cmtIn').value=draft;
-  $('dOwn').onchange=()=>{let v=$('dOwn').value;
-    if(v==='__new'){const n=(prompt('Name of the person')||'').trim();if(!n){$('dOwn').value=t.owner||'';return;}
-      if(!S.team.some(m=>m.name.toLowerCase()===n.toLowerCase()))S.team.push({id:uid(),name:n,role:'',color:PCOL[S.team.length%PCOL.length]});v=n;}
-    const old=t.owner||'';if(old===v)return;t.owner=v;logEv(t,v?(old?'Reassigned from '+old+' to '+v:'Assigned to '+v):'Unassigned (was '+old+')');save();renderList();renderDet(t);};
+  $('dOwn').onchange=()=>{let v=$('dOwn').value;if(!v)return;
+    if(v==='__new'){v=(prompt('Name of the person')||'').trim();if(!v){$('dOwn').value='';return;}
+      if(!S.team.some(m=>m.name.toLowerCase()===v.toLowerCase()))S.team.push({id:uid(),name:v,role:'',color:PCOL[S.team.length%PCOL.length]});}
+    if(hasOwner(t,v))return;t.owner=[...ownersOf(t),v].join(', ');logEv(t,'Assigned to '+v);save();renderList();renderDet(t);};
+  $('detBody').querySelectorAll('[data-unown]').forEach(b=>b.onclick=()=>{const v=b.dataset.unown;t.owner=ownersOf(t).filter(o=>o.toLowerCase()!==v.toLowerCase()).join(', ');logEv(t,'Unassigned '+v);save();renderList();renderDet(t);});
   $('dProd').onchange=()=>{const old=prodOf(t)?.name||'No product';t.product=$('dProd').value;logEv(t,'Moved to product: '+(prodOf(t)?.name||'No product')+' (was '+old+')');save();renderList();renderDet(t);};
   $('dRemSave').onclick=()=>{const at=$('dRemAt').value;if(!at){alert('Pick a date and time for the reminder.');return;}
     t.reminder={at,repeat:$('dRemRep').value,lastFired:'',snooze:'',off:false};logEv(t,'Reminder set: '+remText(t.reminder));save();renderList();renderDet(t);checkReminders();};
@@ -946,6 +960,9 @@ $('detBody').onclick=e=>{
   else if(b.dataset.a==='toggle'){withMoveLog(t,()=>{t.manualDone=!t.manualDone;});}
   else if(b.dataset.a==='edit'){$('det').close();openForm(t);return;}
   else if(b.dataset.a==='del'){openDel(t);return;}
+  else if(b.dataset.a==='rename'){const h=b.closest('h3');const inp=document.createElement('input');inp.type='text';inp.className='rnin';inp.value=t.title;h.replaceWith(inp);inp.focus();inp.select();
+    let done=false;const fin=ok=>{if(done)return;done=true;const v=inp.value.trim();if(ok&&v&&v!==t.title){const o=t.title;t.title=v;logEv(t,'Heading changed from "'+o+'" to "'+v+'"');save();renderList();}renderDet(t);};
+    inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();fin(true);}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();fin(false);}};inp.onblur=()=>fin(true);return;}
   const now=isDone(t);
   if(now&&!was)t.doneAt=today(); if(!now)t.doneAt='';
   save();renderList();
@@ -969,7 +986,7 @@ function openForm(t){
   $('fTpl').innerHTML='<option value="">Default checklist</option>'+S.templates.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
   $('waitList').innerHTML=[...new Set([...WAITERS,...S.tasks.map(x=>x.waitOn).filter(Boolean)])].map(w=>`<option value="${esc(w)}">`).join('');
   $('fRemRep').innerHTML=REP.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');$('fRemAt').value=t?.reminder?.at||'';$('fRemRep').value=t?.reminder?.repeat||'none';
-  $('fOwner').value=t?.owner||'';$('ownList').innerHTML=[...new Set([...S.team.map(m=>m.name),...S.tasks.map(x=>x.owner).filter(Boolean)])].map(o=>`<option value="${esc(o)}">`).join('');
+  $('fOwner').value=t?.owner||'';$('ownList').innerHTML=[...new Set([...S.team.map(m=>m.name),...S.tasks.flatMap(ownersOf)])].map(o=>`<option value="${esc(o)}">`).join('');
   $('fWait').value=t?.waitOn||'';$('fWaitSince').value=t?.waitSince||'';
   formChecks=t?t.checks.map(c=>({n:c.n,on:true,s:c.s})):S.types.map(n=>({n,on:true,s:'pending'}));
   if(t)S.types.forEach(n=>{if(!formChecks.some(c=>c.n===n))formChecks.push({n,on:false,s:'pending'});});
@@ -1058,7 +1075,7 @@ function renderAnalytics(){
   if(!PROD&&S.products.length){const rows=[...S.products.map(p=>[p.id,p.name,p.color]),['','No product','#9AA8AB']].map(([id,n,c])=>[id,n,c,pend.filter(t=>(t.product||'')===id).length]).filter(r=>r[0]||r[3]),mx=Math.max(1,...rows.map(r=>r[3]));
     $('byprod').innerHTML=rows.map(([id,n,c,k])=>`<div class="hb click" data-pid="${esc(id)}"><span>${esc(n)}</span><div class="track"><i style="width:${k/mx*100}%;background:${esc(c)}"></i></div><span><b>${k}</b> pending</span></div>`).join('');
     $('byprod').querySelectorAll('.hb').forEach(el=>el.onclick=()=>{if(el.dataset.pid){PROD=el.dataset.pid;try{localStorage.setItem('workTracker.prod',PROD)}catch(e){}}goTasks('pending');});}
-  const ow=[...new Set(pend.map(t=>t.owner).filter(Boolean))].map(o=>[o,pend.filter(t=>t.owner===o).length,pend.filter(t=>t.owner===o&&isOver(t)).length]).sort((a,b)=>b[1]-a[1]),om=Math.max(1,...ow.map(x=>x[1])),un=pend.filter(t=>!t.owner).length;
+  const ow=[...new Set(pend.flatMap(ownersOf))].map(o=>[o,pend.filter(t=>hasOwner(t,o)).length,pend.filter(t=>hasOwner(t,o)&&isOver(t)).length]).sort((a,b)=>b[1]-a[1]),om=Math.max(1,...ow.map(x=>x[1])),un=pend.filter(t=>!t.owner).length;
   $('byown').innerHTML=(ow.map(([o,n,od])=>`<div class="hb click" data-o="${esc(o)}"><span>👤 ${esc(o)}</span><div class="track"><i style="width:${n/om*100}%;background:var(--accent,#139488)"></i></div><span><b>${n}</b> open${od?` · <span class="od">${od} late</span>`:''}</span></div>`).join('')||'<p style="color:var(--muted);margin:0">No owners set yet.</p>')+(un?`<p class="hint" style="margin:8px 0 0">${un} open task${un>1?'s have':' has'} no owner.</p>`:'');
   $('byown').querySelectorAll('.hb').forEach(el=>el.onclick=()=>goTasks('all',{kind:'owner',v:el.dataset.o,label:'Owner: '+el.dataset.o}));
   const wl=[...new Set(pend.map(t=>t.waitOn).filter(Boolean))].map(w=>{const ts=pend.filter(t=>t.waitOn===w);return [w,ts.length,Math.max(...ts.map(t=>daysSince(t.waitSince)))];}).sort((a,b)=>b[2]-a[2]);
@@ -1222,8 +1239,8 @@ $('imGo').onclick=()=>{
 /* ================= team ================= */
 const initials=n=>n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('')||'?';
 function people(){const list=S.team.map(m=>({...m,inTeam:true}));
-  scoped().forEach(t=>{if(t.owner&&!list.some(m=>m.name.toLowerCase()===t.owner.toLowerCase()))list.push({id:'x-'+t.owner,name:t.owner,role:'',color:'#7B8C90',inTeam:false});});return list;}
-const tasksOf=n=>scoped().filter(t=>(t.owner||'').toLowerCase()===n.toLowerCase());
+  scoped().forEach(t=>{ownersOf(t).forEach(o=>{if(!list.some(m=>m.name.toLowerCase()===o.toLowerCase()))list.push({id:'x-'+o,name:o,role:'',color:'#7B8C90',inTeam:false});});});return list;}
+const tasksOf=n=>scoped().filter(t=>hasOwner(t,n));
 function memberStats(n){const T=tasksOf(n),w=new Date();w.setDate(w.getDate()-7);const ws=ymd(w),open=T.filter(t=>!isDone(t));
   return {T,open,prog:open.filter(t=>t.checks.some(c=>c.s!=='pending')),over:open.filter(isOver),wait:open.filter(t=>t.waitOn),done7:T.filter(t=>isDone(t)&&t.doneAt>=ws),high:open.filter(t=>t.priority==='high')};}
 function renderTeam(){
