@@ -747,6 +747,12 @@ body.selmode .list{padding-bottom:80px}
 .slz{font-size:11px;font-weight:700;text-transform:uppercase;padding:2px 6px;border-radius:3px;background:var(--chk);color:var(--muted);flex:none}.slz.d{background:rgba(34,160,107,.18);color:#22A06B}
 .kpar{font-size:11.5px;color:var(--muted);margin:2px 0 -2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:560px){.sitem .smeta{display:none}}
+
+/* team cards: long titles stay inside the card */
+.team{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
+.mem{min-width:0;overflow:hidden}
+.ml{grid-template-columns:minmax(0,1fr)}
+.ml li{min-width:0}
 </style>
 </head>
 <body>
@@ -1451,7 +1457,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkRemin
 /* ================= import ================= */
 const IMF=[['ignore','— Ignore —'],['title','Task'],['product','Product / system'],['owner','Owner / person'],['comment','Status / action (as comment)'],['notes','Notes'],['ticket','Ticket number'],['ticketUrl','Ticket link'],['due','Due date'],['priority','Priority'],['waitOn','Waiting on']];
 let IM={rows:[],head:false,map:[],pmap:{}};
-const clean=x=>String(x??'').replace(/ /g,' ').replace(/[ \t]*\n[ \t]*/g,' ').replace(/\s{2,}/g,' ').trim();
+const clean=x=>String(x??'').replace(/ /g,' ').replace(/[ \t]*\n[ \t]*/g,' ').replace(/\s{2,}/g,' ').trim();
 function parseHTMLTable(html){const doc=new DOMParser().parseFromString(html,'text/html');const tbs=[...doc.querySelectorAll('table')];if(!tbs.length)return null;
   let rows=[];tbs.forEach(tb=>{[...tb.querySelectorAll('tr')].forEach(tr=>{const cells=[...tr.children].filter(c=>/^(TD|TH)$/.test(c.tagName)).map(c=>clean(c.innerText||c.textContent));if(cells.some(Boolean))rows.push(cells);});});return rows;}
 function parseDelimited(txt){txt=txt.replace(/\r\n?/g,'\n');const first=txt.split('\n')[0]||'';const d=first.includes('\t')?'\t':(first.split(';').length>first.split(',').length?';':',');
@@ -1542,7 +1548,7 @@ function renderTeam(){
         ${m.inTeam?`<button class="lnk mdel" data-del="${esc(m.id)}" title="Remove from team">Remove</button>`:`<button class="btn sm" data-addm="${esc(m.name)}">+ Add to team</button>`}</div>
       <div class="ms"><div><b>${st.open.length}</b><span>Open</span></div><div><b>${st.prog.length}</b><span>In progress</span></div><div class="${st.over.length?'bad':''}"><b>${st.over.length}</b><span>Overdue</span></div><div><b>${st.wait.length}</b><span>Waiting</span></div><div class="ok"><b>${st.done7.length}</b><span>Done (7d)</span></div></div>
       <div class="mp"><div class="pt"><i style="width:${tot?Math.round(dn/tot*100):0}%"></i></div><span>${dn}/${tot} done</span></div>
-      <ul class="ml">${st.open.slice().sort((a,b)=>((PR[a.priority]??1)-(PR[b.priority]??1))).slice(0,4).map(t=>`<li data-id="${t.id}"><span class="dotp pri-${t.priority||'medium'}"></span><span class="mt">${esc(t.title)}</span>${isOver(t)?'<span class="od">overdue</span>':t.waitOn?`<span class="wt">⏳ ${esc(t.waitOn)}</span>`:''}</li>`).join('')||'<li class="none">No open tasks</li>'}${st.open.length>4?`<li class="more">+${st.open.length-4} more</li>`:''}</ul>
+      <ul class="ml">${st.open.slice().sort((a,b)=>((PR[a.priority]??1)-(PR[b.priority]??1))).slice(0,4).map(t=>`<li data-id="${t.id}"><span class="dotp pri-${t.priority||'medium'}"></span><span class="mt" title="${esc(t.title)}">${esc(t.title)}</span>${isOver(t)?'<span class="od">overdue</span>':t.waitOn?`<span class="wt">⏳ ${esc(t.waitOn)}</span>`:''}</li>`).join('')||'<li class="none">No open tasks</li>'}${st.open.length>4?`<li class="more">+${st.open.length-4} more</li>`:''}</ul>
       <div class="ma"><button class="btn sm" data-view="${esc(m.name)}">View tasks</button><button class="btn sm p" data-rep="${esc(m.name)}">Report</button></div>
     </div>`;}).join(''):'<div class="empty" style="grid-column:1/-1"><div class="ill">👥</div><h4>No team members yet</h4>Add people above, or set an <b>Owner</b> on your tasks and they will show up here.</div>';
   $('teamGrid').querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>goTasks('all',{kind:'owner',v:b.dataset.view,label:'Owner: '+b.dataset.view}));
