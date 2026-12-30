@@ -810,7 +810,7 @@ body.selmode .list{padding-bottom:80px}
   <section id="v-team" class="hide">
     <div class="teamhead">
       <div><h2 style="margin:0;font-size:22px">Team</h2><p class="hint" style="margin:4px 0 0">Who has what, how far along it is, and a one-click report for each person.</p></div>
-      <div class="row"><input type="text" id="tmName" placeholder="Name, e.g. Arsalan" style="width:180px"><input type="text" id="tmRole" placeholder="Role (optional)" style="width:150px"><button class="btn p" id="tmAdd">+ Add member</button></div>
+      <div class="row"><input type="text" id="tmName" placeholder="Member name" style="width:180px"><input type="text" id="tmRole" placeholder="Role (optional)" style="width:150px"><button class="btn p" id="tmAdd">+ Add member</button></div>
     </div>
     <div class="team" id="teamGrid"></div>
   </section>
@@ -944,7 +944,7 @@ body.selmode .list{padding-bottom:80px}
       <div><label>File links</label><div id="fLinks"></div><button type="button" class="btn sm" id="addLink">+ Add link</button></div>
       <div id="ckWrap"><label>Checklist</label><div class="cklist" id="fChecks"></div><p class="hint" id="ckHint" style="margin:6px 0 0">Tick what this task needs. Nothing ticked = <b>General</b> task.</p>
         <div class="row" style="margin-top:8px"><input type="text" id="fExtra" placeholder="Extra item just for this task" style="max-width:300px"><button type="button" class="btn sm" id="addExtra">Add</button></div></div>
-      <div><label for="fOwner">Owner (who is doing it)</label><input type="text" id="fOwner" list="ownList" placeholder="e.g. Arsalan, Sadaf (comma for more than one)"><datalist id="ownList"></datalist></div>
+      <div><label for="fOwner">Owner (who is doing it)</label><input type="text" id="fOwner" list="ownList" placeholder="Names, comma for more than one"><datalist id="ownList"></datalist></div>
       <div class="g2"><div><label for="fWait">Waiting on</label><input type="text" id="fWait" list="waitList" placeholder="Leave empty if not waiting"><datalist id="waitList"></datalist></div><div><label for="fWaitSince">Waiting since</label><input type="date" id="fWaitSince"></div></div>
       <div class="g2"><div><label for="fRemAt">⏰ Remind me at</label><input type="datetime-local" id="fRemAt"></div><div><label for="fRemRep">Repeat</label><select id="fRemRep"></select></div></div>
       <div><label for="fNotes">Notes</label><textarea id="fNotes"></textarea></div>
@@ -1639,7 +1639,7 @@ function renderNotes(){
   open.forEach(n=>{let el=L.querySelector(`.note[data-id="${n.id}"]`);const [ck,bg,fg]=ncol(n.color);
     if(!el){el=document.createElement('div');el.className='note';el.dataset.id=n.id;
       el.innerHTML=`<div class="nh"><input class="nt" aria-label="Note title"><div class="nb"><button class="ni" data-n="color" title="Change colour">●</button><button class="ni" data-n="min" title="Minimise">–</button><button class="ni" data-n="close" title="Close (the note is kept)">×</button></div></div>
-      <textarea class="ntx" placeholder="Type notes here, one point per line.&#10;Tip: add @name to assign, e.g. Fix login @Arsalan"></textarea>
+      <textarea class="ntx" placeholder="Type notes here, one point per line.&#10;Tip: add @name to assign, e.g. Fix login @name"></textarea>
       <div class="nf"><button class="nfb" data-n="line" title="Make a task from the line where the cursor is (or the selected lines)">＋ Line → task</button><button class="nfb" data-n="all">All lines → tasks</button><span class="nst"></span><button class="nfb del" data-n="del" title="Delete note">Delete</button></div>`;
       L.appendChild(el);
       const ta=el.querySelector('textarea'),ti=el.querySelector('.nt'),st=el.querySelector('.nst');ta.value=n.text;ti.value=n.title;
